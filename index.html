@@ -4,77 +4,116 @@
 <meta name="claude:search" content="Тренажёр английских слов уровня Intermediate с переводом на русский. Карточки на время с тремя вариантами ответа, повтор ошибок, антонимы прилагательных, предлоги, свои тесты и статистика. Красно-белый дизайн с крупной карточкой слова. Vocabulary trainer, flashcards, похоже на Quizlet и Anki.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#190b0d);--ink:light-dark(#1d1214,#fbeeee);--mut:light-dark(#6b585b,#c3a5a8);--line:light-dark(#e6d9da,#432529);--red:light-dark(#c4122f,#8f0f25);--soft:light-dark(#fdecee,#2b1417);--card:light-dark(#fff,#241114);--link:light-dark(#b00f29,#ff8d9b);--ok:light-dark(#0a6b45,#6fdcab);--okb:light-dark(#dff5ea,#10372a);--bad:light-dark(#a3122a,#ff9aa7);--badb:light-dark(#ffe3e7,#4a1720);--sun:#ffd23f}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160a0c);--ink:light-dark(#1d1214,#fbeeee);--mut:light-dark(#6b585b,#c3a5a8);--line:light-dark(#eadcde,#40262a);--red:light-dark(#d0142f,#a01129);--deep:light-dark(#b20e27,#820c20);--soft:light-dark(#fdeff1,#27130f);--card:light-dark(#fff,#241114);--link:light-dark(#b00f29,#ff8d9b);--acc:light-dark(#d0142f,#ff6176);--ok:light-dark(#0a6b45,#6fdcab);--okb:light-dark(#dff5ea,#10372a);--bad:light-dark(#a3122a,#ff9aa7);--badb:light-dark(#ffe3e7,#4a1720);--sun:#ffd23f;--hd:Unbounded,"Golos Text",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
 [hidden]{display:none!important}
-.w{max-width:1100px;margin:auto;padding-inline:16px}
-header .w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:10px}
-header b{font-size:20px;font-weight:800}
+.w{max-width:1400px;margin:auto;padding-inline:clamp(16px,3vw,40px)}
+header .w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:12px}
+header b{font:700 19px var(--hd);display:flex;align-items:center;gap:10px}
+header b svg{width:32px;height:32px}
 nav{display:flex;flex-wrap:wrap;gap:4px}
-nav a{padding:10px 12px;color:var(--ink);text-decoration:none;border-radius:10px;font-weight:600}
-nav a[aria-current]{background:var(--red);color:#fff}
+nav a{padding:10px 14px;color:var(--ink);text-decoration:none;border-radius:99px;font-weight:600}
+nav a:hover{background:var(--soft)}nav a[aria-current]{background:var(--red);color:#fff}
 #sync{margin-left:auto;font-size:13px;color:var(--mut)}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;margin:0 0 20px}
-h2{font-size:24px;line-height:1.15;font-weight:800;margin:36px 0 12px}
-button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
-button{cursor:pointer;font-weight:600}select,input[type=text],input[type=search]{width:100%}
+h1{font:700 clamp(26px,3.4vw,42px)/1.12 var(--hd);margin:0 0 20px;letter-spacing:-.02em}
+h2{font:700 clamp(19px,2vw,24px)/1.25 var(--hd);margin:36px 0 14px;letter-spacing:-.01em}
+h3{font:600 16px/1.35 "Golos Text",sans-serif;margin:0 0 12px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button{cursor:pointer;font-weight:600;transition:transform .12s,background .12s}button:active:not(:disabled){transform:scale(.97)}button:disabled{cursor:default;opacity:.6}
+select,input[type=text],input[type=search]{width:100%}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .pri{background:var(--red);color:#fff;border-color:transparent}
-.sun{background:var(--sun);color:#1d1214;border-color:transparent;font-weight:800}
-.red{background:var(--red);color:#fff;padding-block:clamp(24px,4vw,48px)}
-.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:center}
-.set label,.lb{display:block;font-weight:600;margin:14px 0 6px;font-size:15px}
+.sun{background:var(--sun);color:#1d1214;border-color:transparent;font-weight:700}
+.red{position:relative;overflow:hidden;background:var(--red);color:#fff;padding-block:clamp(24px,3.4vw,52px)}
+.red .w{position:relative;z-index:1}
+.red::before,.red::after{position:absolute;font:700 clamp(260px,34vw,560px)/.8 var(--hd);color:var(--deep);pointer-events:none}
+.red::before{content:"A";left:-.12em;bottom:-.1em}.red::after{content:"Я";right:-.14em;top:-.08em}
+.set{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center}
+.lb,.set label:not(.chk){display:block;font-weight:600;margin:14px 0 6px;font-size:15px}
 .red select{background:#fff;color:#1d1214;border:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{padding:8px 13px}
-.red .seg button{background:#0003;color:#fff;border-color:#ffffff55}
-.red .seg button[aria-pressed=true]{background:#fff;color:#a00d25}
+.seg button{padding:8px 14px;border-radius:99px;font-weight:500}
+.red .seg button{background:#5e0615a6;color:#fff;border-color:#ffffff40}
+.red .seg button:hover{background:#5e0615}
+.red .seg button[aria-pressed=true]{background:#fff;color:#a00d25;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--red);color:#fff;border-color:transparent}
-.set .chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--sun)}
-.shr{background:var(--soft);border-radius:18px;padding:18px 20px;margin-bottom:28px}.shr h2{margin:0 0 6px}.shr p{margin:0 0 12px}.shr input{flex:1 1 200px;width:auto}
-textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;padding:10px;font:14px/1.4 monospace}
-.fc{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(20px,4vw,36px);box-shadow:10px 10px 0 #0003}
-.big{font-size:clamp(30px,6vw,50px);line-height:1.1;font-weight:800;margin:6px 0;overflow-wrap:break-word}
+.set .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--sun)}
+.stk{position:relative}
+.stk::before,.stk::after{content:"";position:absolute;inset:0;border-radius:28px}
+.stk::before{background:var(--sun);transform:rotate(-4deg)}.stk::after{background:#ff9dab;transform:rotate(2.5deg)}
+.fc{position:relative;z-index:1;background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(22px,3vw,40px)}
+.big{font:700 clamp(26px,3.6vw,44px)/1.15 var(--hd);letter-spacing:-.02em;margin:8px 0;overflow-wrap:break-word}
+.big.long{font-size:clamp(21px,2.5vw,30px)}
 .mut{color:var(--mut);font-size:15px;margin:4px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.quiz{max-width:720px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;font-weight:600}
-.top button{background:#0003;color:#fff;border:0}
+.glass{background:#5e0615a6;border-radius:22px;padding:18px 20px}
+.glass+.glass{margin-top:16px}
+.pp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;text-align:center;font-size:13px;line-height:1.3}
+.pp svg{display:block;width:100%;max-width:84px;margin:0 auto 4px}.pp b{display:block;font-size:15px}
+.duo{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;margin-bottom:12px;font-size:14px}
+.duo div{padding:12px;background:#fff;color:#1d1214}.duo div+div{background:var(--sun)}.duo b{display:block;font-size:17px;overflow-wrap:anywhere}
+.glass button{background:#fff;color:#a00d25;border:0;width:100%}
+.dash{display:grid;gap:20px;padding-block:32px 0}
+.pan{background:var(--soft);border-radius:24px;padding:22px 24px}
+.pan .big{margin:0}
+.rg{display:flex;align-items:center;gap:18px}.ring{flex:none;width:112px;height:112px}
+.ring text{font:700 21px var(--hd);fill:currentColor}
+.wk{display:flex;align-items:flex-end;gap:8px;height:112px}
+.wk div{flex:1;text-align:center;font-size:13px;color:var(--mut)}.wk i{display:block;border-radius:7px;background:var(--red);min-height:6px;margin:2px 0 4px}.wk .z{background:var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.tile{display:flex;align-items:center;gap:14px;text-align:left;border-radius:20px;padding:14px 16px;min-height:84px;width:100%}
+.tile:hover{border-color:var(--acc)}.tile .ring{width:52px;height:52px}.tile .ring text{font-size:26px}
+.tile span{display:block;line-height:1.25}.tile small{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:3px}
+.quiz{display:grid;grid-template-columns:minmax(0,720px);justify-content:center;gap:28px;align-items:start}
+.sd{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;font-weight:600}
+.top button{background:#5e0615a6;color:#fff;border:0}
 .bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:18px}
 .bar i{display:block;height:100%;background:var(--sun);transform-origin:left}
 .opt{display:grid;gap:10px;margin-top:20px}
-.opt button{text-align:left;padding:14px 16px;font-size:18px;line-height:1.35}
-.opt button:disabled{cursor:default;opacity:1;color:var(--ink)}
+.opt button{text-align:left;padding:15px 18px;font-size:18px;line-height:1.35;border-radius:18px;border-width:2px}
+.opt button:hover:not(:disabled){border-color:var(--acc);background:var(--soft)}
+.opt button:disabled{opacity:1;color:var(--ink)}
 .opt .ok{background:var(--okb);border-color:var(--ok)}.opt .bad{background:var(--badb);border-color:var(--bad)}
 .opt small{display:block;font-size:15px;font-weight:400;margin-top:4px}
-.opt em{font-style:normal;font-weight:800;font-size:14px}.ok em{color:var(--ok)}.bad em{color:var(--bad)}
-main>section{padding-bottom:110px}.pad{padding-top:32px}
+.opt em{font-style:normal;font-weight:700;font-size:14px}.ok em{color:var(--ok)}.bad em{color:var(--bad)}
+.dots{display:flex;flex-wrap:wrap;gap:6px}.dots i{width:18px;height:18px;border-radius:6px;background:#ffffff2e}.dots .y{background:#fff}.dots .n{background:var(--sun);border-radius:50%}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;font-size:14px}.sc div:nth-child(3){grid-column:1/-1}.sc b{display:block;font:700 28px/1.1 var(--hd)}
+main>section{padding-bottom:90px}.pad{padding-top:36px}
+.cols{display:grid;gap:32px}
 .flt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .wd{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.5fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
 .wd input{width:22px;height:22px;min-height:0;accent-color:var(--red);margin:0 auto}
 .wd b{font-size:18px}.wd p{margin:0}
-.wd button,.x{min-height:44px;padding:6px 10px;font-size:14px}
+.wd button,.x{min-height:44px;padding:6px 12px;font-size:14px}
 .pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .pr div{padding:10px 14px}.pr div+div{background:var(--soft)}.pr b{display:block;font-size:18px}
 .tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px}
 .t{padding:14px 0;border-bottom:1px solid var(--line)}.t .row{justify-content:space-between;flex-wrap:nowrap}
-.t .bar,.acc .bar{height:8px;margin:8px 0 0}.t .bar i,.acc .bar i{background:var(--red)}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.nums b{display:block;font-size:clamp(28px,5vw,46px);line-height:1.1;font-weight:800}
+.t .bar,.pan .bar{height:8px;margin:8px 0 0}.t .bar i,.pan .bar i{background:var(--red);border-radius:9px}
+.mix div{margin-bottom:14px}.mix p{display:flex;justify-content:space-between;margin:0;gap:10px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nums div{background:var(--soft);border-radius:22px;padding:18px 20px}.nums div:first-child{background:var(--red);color:#fff}
+.nums b{display:block;font:700 clamp(26px,3.6vw,44px)/1.15 var(--hd)}
 .days{display:flex;align-items:flex-end;gap:6px;height:170px;margin-top:8px}
-.days div{flex:1;text-align:center;font-size:13px;color:var(--mut)}.days i{display:block;background:var(--red);border-radius:5px 5px 0 0;margin-top:2px}
+.days div{flex:1;text-align:center;font-size:13px;color:var(--mut)}.days i{display:block;background:var(--red);border-radius:7px 7px 0 0;margin-top:2px}
 #dock{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);padding:10px 0;z-index:5}
 #dock input,#dock button:not(.sun){color:var(--ink)}#dock input{flex:1 1 160px;width:auto}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
 #toast button{min-height:36px;color:var(--ink)}
-details{border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin:14px 0}summary{cursor:pointer;font-weight:600;padding:10px 0}
-@media(max-width:640px){nav a{padding:10px 8px;font-size:15px}.set .fc{order:-1}.set{grid-template-columns:minmax(0,1fr)}.wd{grid-template-columns:36px minmax(0,1fr) auto}.wd .ru{grid-column:2/-1;grid-row:2}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.days div:nth-child(odd) span{visibility:hidden}#sync{margin:0}}
+details{border:1px solid var(--line);border-radius:18px;padding:4px 18px;margin:14px 0}summary{cursor:pointer;font-weight:600;padding:10px 0}
+.shr{background:var(--soft);border-radius:24px;padding:20px 24px;margin-bottom:28px}.shr h2{margin:0 0 6px}.shr p{margin:0 0 12px}.shr input{flex:1 1 200px;width:auto}
+textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;padding:10px;font:14px/1.4 monospace}
+@media(min-width:700px){.set{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}.set aside{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.glass+.glass{margin:0}.dash{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .wide{grid-column:1/-1}.nums{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1120px){.set{grid-template-columns:minmax(0,1.05fr) minmax(0,1.15fr) minmax(0,.8fr);gap:48px}.set aside{grid-column:auto;grid-template-columns:minmax(0,1fr)}.quiz{grid-template-columns:240px minmax(0,680px) 240px}.sd{display:block;margin-top:66px}.dash{grid-template-columns:repeat(3,minmax(0,1fr))}.dash .wide{grid-column:auto}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr) 320px;gap:48px}.cols.eq{grid-template-columns:repeat(2,minmax(0,1fr))}.cols>aside{position:sticky;top:20px;align-self:start}}
+@media(max-width:699px){.set .fc-w{order:-1}.stk::before{transform:rotate(-2.5deg)}.stk::after{transform:rotate(1.8deg)}nav a{padding:10px 9px;font-size:15px}.wd{grid-template-columns:36px minmax(0,1fr) auto}.wd .ru{grid-column:2/-1;grid-row:2}.days div:nth-child(odd) span{visibility:hidden}#sync{margin:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div class="w"><b>Словарик</b><nav id="nav"><a href="#train">Тренировка</a><a href="#words">Словарь</a><a href="#tests">Тесты</a><a href="#stats">Статистика</a></nav><span id="sync"></span></div></header>
+<header><div class="w"><b><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="25" rx="5" fill="#ffd23f" transform="rotate(-10 15 16)"/><rect x="7" y="4" width="20" height="25" rx="5" fill="#d0142f"/><path d="M12 22l5-12 5 12M14 18h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Словарик</b><nav id="nav"><a href="#train">Тренировка</a><a href="#words">Словарь</a><a href="#tests">Тесты</a><a href="#stats">Статистика</a></nav><span id="sync"></span></div></header>
 <main>
 <section id="v-train">
  <div class="red" id="setup"><div class="w set"><div>
@@ -85,21 +124,22 @@ details{border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin:
   <span class="lb">Время на ответ</span><div class="seg" id="s-time"></div>
   <span class="lb">Сколько слов</span><div class="seg" id="s-n"></div>
   <label class="chk"><input type="checkbox" id="s-nb"> Без базовых слов (want, house, big)</label>
- </div><div class="fc"><p class="mut" id="p-top"></p><p class="big" id="p-en"></p><p id="p-ru"></p><p class="mut" id="p-ex"></p>
-  <div class="row" style="margin-top:22px"><button class="sun" id="go">Начать тест</button><button id="goerr">Тест из ошибок</button></div><p class="mut" id="p-cnt" role="status"></p></div></div></div>
- <div class="red" id="quiz" hidden><div class="w quiz"><div class="top"><span id="q-n"></span><button id="q-stop">Закончить</button></div><div class="fc" id="q"></div></div></div>
+ </div><div class="stk fc-w"><div class="fc"><p class="mut" id="p-top"></p><p class="big" id="p-en"></p><p id="p-ru"></p><p class="mut" id="p-ex"></p>
+  <div class="row" style="margin-top:22px"><button class="sun" id="go">Начать тест</button><button id="goerr">Тест из ошибок</button></div><p class="mut" id="p-cnt" role="status"></p></div></div><aside id="side"></aside></div></div>
+ <div class="w" id="under"></div>
+ <div class="red" id="quiz" hidden><div class="w quiz"><aside class="sd" id="q-l"></aside><div><div class="top"><span id="q-n"></span><button id="q-stop">Закончить</button></div><div class="stk"><div class="fc" id="q"></div></div></div><aside class="sd" id="q-r"></aside></div></div>
 </section>
-<section id="v-words" hidden><div class="w pad"><h1>Словарь</h1><div class="seg" id="w-pos"></div>
+<section id="v-words" hidden><div class="w pad"><h1>Словарь</h1><div class="cols"><div><div class="seg" id="w-pos"></div>
  <div class="flt"><input type="search" id="w-q" placeholder="Искать на английском или русском" aria-label="Поиск"><select id="w-topic" aria-label="Тема"></select></div>
  <details id="addbox"><summary>Добавить своё слово</summary><div class="flt"><input type="text" id="a-en" placeholder="Английское слово" aria-label="Английское слово"><input type="text" id="a-ru" placeholder="Перевод" aria-label="Перевод"><input type="text" id="a-ex" placeholder="Пример предложения" aria-label="Пример предложения"><select id="a-pos" aria-label="Часть речи"><option value="n">Существительное</option><option value="v">Глагол</option><option value="a">Прилагательное</option><option value="r">Наречие или связка</option><option value="f">Выражение</option></select></div><p class="row"><button class="pri" id="a-go">Добавить слово</button><span id="a-msg" role="status"></span></p></details>
- <div id="pairs"></div><div class="row"><p class="mut" id="w-n"></p><button class="x" id="w-all">Выбрать все найденные</button></div><div id="list"></div><p><button id="more">Показать ещё</button></p></div></section>
+ <div id="pairs"></div><div class="row"><p class="mut" id="w-n"></p><button class="x" id="w-all">Выбрать все найденные</button></div><div id="list"></div><p><button id="more">Показать ещё</button></p></div><aside id="w-side"></aside></div></div></section>
 <section id="v-tests" hidden><div class="w pad"><h1>Тесты</h1><div id="t-body"></div></div></section>
 <section id="v-stats" hidden><div class="w pad"><h1>Статистика</h1><div id="share" class="shr"><h2>Поделиться статистикой</h2><p>Репетитор увидит точность, график за 14 дней, трудные слова и результаты по темам на этот момент.</p><div class="row"><input type="text" id="r-who" placeholder="Ваше имя, если хотите" aria-label="Ваше имя для отчёта"><button class="sun" id="r-link">Поделиться ссылкой</button><button id="r-text">Скопировать текстом</button></div><p id="r-m" role="status"></p><textarea id="r-out" aria-label="Отчёт для копирования" readonly hidden></textarea></div><div id="st"></div><details><summary>Перенести прогресс на другое устройство</summary><p>Скопируйте код здесь, откройте словарик на другом устройстве и вставьте код туда. Прогресс объединится, ничего не потеряется.</p><textarea id="x-t" aria-label="Код прогресса"></textarea><p class="row"><button class="pri" id="x-c">Показать и скопировать мой код</button><button id="x-l">Загрузить вставленный код</button><span id="x-m" role="status"></span></p></details></div></section>
 <section id="v-report" hidden><div class="w pad"><div id="rp"></div></div></section>
 </main>
 <div id="dock" hidden><div class="w row"><span id="d-n"></span><input type="text" id="d-name" placeholder="Название теста" aria-label="Название теста"><button class="sun" id="d-save">Создать тест</button><button id="d-go">Пройти сейчас</button><button id="d-x">Сбросить</button></div></div>
 <div id="toast" role="status" hidden></div>
-<script src="words.js"></script>
-<script src="words2.js"></script>
-<script src="app.js"></script>
+<script src="words.js?v=2"></script>
+<script src="words2.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body></html>
