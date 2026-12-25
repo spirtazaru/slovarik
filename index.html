@@ -10,6 +10,7 @@
 body{--red:#d0142f;--deep:#b20e27;--bg:#fff0f2;--soft:#fdeff1;--line:#f0d5d9;--acc:#d0142f;--link:#b00f29;--hero:#d0142f;--on:#fff;--g:#5e0615a6;--gt:#fff;--p:#fff;--pt:#a00d25}
 body[data-v=words]{--deep:#f5c21c;--bg:#fff7dc;--soft:#fff3c4;--line:#efdfa8;--hero:#ffd23f;--on:#1d1214;--g:#fff;--gt:#1d1214;--p:#1d1214;--pt:#fff}
 body[data-v=tests]{--red:#2447e0;--deep:#1c3bc4;--bg:#eaeeff;--soft:#e6ebff;--line:#ced7fb;--acc:#2447e0;--link:#1d3cc4;--hero:#2447e0;--g:#0d2183b0;--pt:#1d3cc4}
+body[data-v=drills]{--red:#6b35d9;--deep:#5b29c0;--bg:#f2ecff;--soft:#ece4ff;--line:#d9c9fb;--acc:#6b35d9;--link:#5a29bd;--hero:#6b35d9;--g:#2f0f78a8;--pt:#5a29bd}
 body[data-v=stats],body[data-v=report]{--red:#0a7d55;--deep:#086b48;--bg:#e3f6ed;--soft:#def3e8;--line:#bfe3d2;--acc:#0a7d55;--link:#086544;--hero:#0a7d55;--g:#04412bb0;--pt:#086544}
 body[data-v=medals]{--red:#c2410c;--deep:#ff7430;--bg:#fff0e6;--soft:#ffe8d9;--line:#f7d2bb;--acc:#c2410c;--link:#a83608;--hero:#ff8a4c;--on:#1d1214;--g:#fff;--gt:#1d1214;--p:#1d1214}
 *{box-sizing:border-box;min-width:0}
@@ -131,7 +132,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
 .nm{display:flex;align-items:center;gap:14px}.nm svg{width:74px;flex:none}
 .hero .nums,.hero .qks{margin-top:4px}#list{margin-top:10px}
 @media(min-width:1120px){.qks{grid-template-columns:repeat(3,minmax(0,1fr))}.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}.mg>div:nth-child(-n+2){grid-column:1/-1}.mds{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
-@media(max-width:699px){nav a{padding:10px 7px;font-size:14px}nav{margin-inline:-7px}.hero .flt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:699px){.wd .ru p{overflow-wrap:break-word}nav a{padding:10px 7px;font-size:14px}nav{margin-inline:-7px}.hero .flt{grid-template-columns:minmax(0,1fr)}}
 .pet{display:block;overflow:visible}
 .say{display:flex;align-items:center;gap:16px;margin:18px 0 0}.say .pet{width:92px;flex:none;transform-origin:50% 100%;animation:hop .55s cubic-bezier(.2,1.6,.4,1) both}
 .say b{display:block;font-size:18px;line-height:1.25;margin-bottom:7px}.say p{width:fit-content;position:relative;margin:0;background:#fff3c4;color:#1d1214;border-radius:18px;padding:12px 16px;font-weight:600;line-height:1.35}
@@ -141,8 +142,35 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
 .zoo{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.md .pet,.got .pet{width:120px}.shy .pet{filter:brightness(0) opacity(.22)}
 @media(min-width:1120px){.zoo{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:699px){.zoo{grid-template-columns:repeat(2,minmax(0,1fr))}#hi .say .pet{width:92px}}
 @media(prefers-reduced-motion:reduce){.say .pet{animation:none}}
+.ph{font-weight:600;margin:4px 0;color:var(--link)}.big+.ph{font-size:19px;margin:0 0 8px}
+.big3 button{font-size:17px;padding:12px 20px;font-weight:600}
+.bar2{justify-content:space-between;margin-bottom:10px}.bar2 .seg button[aria-pressed=true]{background:var(--red);color:#fff;border-color:transparent}
+#d-body .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-bottom:10px}#d-body .chk input{accent-color:var(--red)}
+.ants{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px 20px}
+.an{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;line-height:1.35}
+.an>div{padding:14px 16px;background:var(--card)}.an>div+div{background:#ffe27a}.an b{display:block;font-size:17px;margin-bottom:3px}.an span{font-size:15px;color:#4a3c40}.an em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--link);margin-bottom:4px}
+.an .hid{cursor:pointer}.an .hid>*{visibility:hidden}.an .hid{position:relative}.an .hid::after{content:"Показать";position:absolute;inset:0;display:grid;place-items:center;font-weight:600}
+.tw h3{font:700 19px var(--hd);margin:14px 0 8px}
+.prs{columns:3 300px;column-gap:18px;margin-top:14px}.prc{break-inside:avoid;margin-bottom:18px}.prc h3{font:700 28px/1.1 var(--hd);color:var(--red);margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.prc h3 small{font:500 15px "Golos Text",sans-serif;color:var(--mut)}.prc p{margin:0 0 10px;font-size:15px}
+.prc ul,.stg ul{list-style:none;margin:0;padding:0}.prc li,.stg li{padding:8px 0;border-top:1px solid var(--line);line-height:1.35}.prc li b{color:var(--red)}.prc small,.stg small{display:block;color:var(--mut);font-size:14px}
+.yn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}.yn .y{background:#dff5ea}.yn .n{background:#ffe27a}.yn h3{font:700 19px/1.3 var(--hd)}.yn p{margin:0 0 8px}.eg.no{color:#a3122a}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}.stg h3{font-size:18px}.stg li{display:flex;justify-content:space-between;gap:10px}.stg small{text-align:right}
+@media(max-width:699px){.big3 button{font-size:15px;padding:10px 14px}.an>div{padding:12px}}
+.tt{display:grid;grid-template-columns:130px repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;margin-bottom:20px}.tt>b{font:700 18px var(--hd);text-align:center}
+.as{align-self:center;font-size:14px;color:var(--mut)}.as b{display:block;color:var(--ink);font-size:16px;line-height:1.2}
+.tt button{padding:10px 14px 14px;border:2px solid transparent;border-radius:20px;text-align:center;line-height:1.3}.tt button:hover{border-color:var(--line)}.tt button[aria-pressed=true]{border-color:var(--red);background:var(--soft)}
+.tl{display:block;width:100%;max-width:210px;margin:0 auto 4px}.tt button b{display:block}.tt small{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-top:3px}
+.tn h2{margin:0 0 6px}.tn .tl{max-width:340px;margin:0 0 14px}.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 44px}.tn h3{margin:14px 0 8px}
+.fm,.wh{margin:0 0 14px;padding:0;list-style:none}.fm li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;padding:5px 0}.fm i{flex:none;width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--red);display:grid;place-items:center;font-style:normal}
+.wh li,.prc .wh li{position:relative;padding:4px 0 4px 20px;border:0}.wh li::before{content:"";position:absolute;left:2px;top:13px;width:8px;height:8px;border-radius:3px;background:var(--red)}
+.mk{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.mk span{background:#ffe27a;border-radius:10px;padding:5px 11px;font-weight:600;font-size:15px}.eg{margin:0 0 10px}.prc .eg{font-size:16px}
+.tb{width:100%;border-collapse:collapse;text-align:left}.tb td,.tb th{padding:9px 14px 9px 0;border-top:1px solid var(--line);vertical-align:top}.tb th{font-size:14px;color:var(--mut);border:0;position:sticky;top:0;background:var(--card)}.mks tr:first-child td{border:0}.mks td:first-child{width:260px}
+.irr{max-height:440px;overflow:auto;margin-top:12px}.prc h3.sm{font-size:20px}.a3{columns:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}.a3 .prc{margin:0}
+@media(max-width:699px){.tt{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tt>span{display:none}.tt>b{font-size:13px}.as{grid-column:1/-1;margin-top:8px}.as b{display:inline;margin-right:8px}.tt button{padding:8px 4px 10px;border-radius:14px}.tt button b{font-size:13px;overflow-wrap:break-word}.tt small{display:none}.tb td,.tb th{padding-right:8px;font-size:15px}.mks td:first-child{width:42%}}
+.mo{display:none}.a3 .wh{margin-bottom:14px}
+@media(max-width:699px){.irr .mo{display:block;color:var(--mut);font-size:13px;line-height:1.25}.irr td:nth-child(4):not([colspan]),.irr th:nth-child(4){display:none}.irr td{overflow-wrap:anywhere}}
 </style></head><body>
-<header><div class="w"><b><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="25" rx="5" fill="#ffd23f" transform="rotate(-10 15 16)"/><rect x="7" y="4" width="20" height="25" rx="5" fill="#d0142f"/><path d="M12 22l5-12 5 12M14 18h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Словарик</b><nav id="nav"><a href="#train">Тренировка</a><a href="#words">Словарь</a><a href="#tests">Тесты</a><a href="#stats">Статистика</a><a href="#medals">Награды</a></nav></div></header>
+<header><div class="w"><b><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="25" rx="5" fill="#ffd23f" transform="rotate(-10 15 16)"/><rect x="7" y="4" width="20" height="25" rx="5" fill="#d0142f"/><path d="M12 22l5-12 5 12M14 18h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Словарик</b><nav id="nav"><a href="#train">Тренировка</a><a href="#words">Словарь</a><a href="#drills">Правила</a><a href="#tests">Тесты</a><a href="#stats">Статистика</a><a href="#medals">Награды</a></nav></div></header>
 <main>
 <section id="v-train">
  <div class="hero" id="setup" data-a="A" data-b="Я"><div class="w set"><div>
@@ -163,7 +191,8 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
  <div class="w pad"><div class="cols"><div>
  <details id="docbox"><summary id="g-h">Подключить словарик из Google-документа</summary><p id="g-p">Вставьте ссылку на документ. Сайт найдёт в нём таблицу «Слово — Перевод» и будет сам забирать новые слова при каждом открытии.</p><p class="row"><input type="text" id="g-u" placeholder="https://docs.google.com/document/…" aria-label="Ссылка на Google-документ" style="flex:1 1 240px;width:auto"><button class="pri" id="g-go">Подключить</button><button id="g-off" hidden>Отключить</button></p><p id="g-m" role="status"></p></details>
  <details id="addbox"><summary>Добавить своё слово</summary><div class="flt"><input type="text" id="a-en" placeholder="Английское слово" aria-label="Английское слово"><input type="text" id="a-ru" placeholder="Перевод" aria-label="Перевод"><input type="text" id="a-ex" placeholder="Пример предложения" aria-label="Пример предложения"><select id="a-pos" aria-label="Часть речи"><option value="n">Существительное</option><option value="v">Глагол</option><option value="a">Прилагательное</option><option value="r">Наречие или связка</option><option value="f">Выражение</option></select></div><p class="row"><button class="pri" id="a-go">Добавить слово</button><a class="lnk" id="a-tr" target="_blank" rel="noopener" href="https://wooordhunt.ru/">Найти перевод на wooordhunt</a><span id="a-msg" role="status"></span></p></details>
- <div id="pairs"></div><div class="row"><p class="mut" id="w-n"></p><button class="x" id="w-all">Выбрать все найденные</button></div><div id="list" class="pan"></div><p><button id="more">Показать ещё</button></p></div><aside id="w-side"></aside></div></div></section>
+ <div class="row"><p class="mut" id="w-n"></p><button class="x" id="w-all">Выбрать все найденные</button></div><div id="list" class="pan"></div><p><button id="more">Показать ещё</button></p></div><aside id="w-side"></aside></div></div></section>
+<section id="v-drills" hidden><div class="hero" data-a="§" data-b="!"><div class="w"><h1>Правила</h1><div class="seg big3" id="d-tab"></div><p id="d-sub" style="margin:14px 0 0"></p></div></div><div class="w pad" id="d-body"></div></section>
 <section id="v-tests" hidden><div class="hero" data-a="?" data-b="!"><div class="w"><h1>Тесты</h1><div id="t-top" class="qks"></div></div></div><div class="w"><div id="t-body"></div></div></section>
 <section id="v-stats" hidden><div class="hero" data-a="%" data-b="1"><div class="w"><h1>Статистика</h1><div id="st-n"></div></div></div><div class="w pad"><div id="share" class="shr"><h2>Поделиться статистикой</h2><p>Репетитор увидит точность, график за 14 дней, трудные слова и результаты по темам на этот момент.</p><div class="row"><input type="text" id="r-who" placeholder="Ваше имя, если хотите" aria-label="Ваше имя для отчёта"><button class="sun" id="r-link">Поделиться ссылкой</button><button id="r-text">Скопировать текстом</button></div><p id="r-m" role="status"></p><textarea id="r-out" aria-label="Отчёт для копирования" readonly hidden></textarea></div><div id="st"></div><details><summary>Перенести прогресс на другое устройство</summary><p>Прогресс хранится там, где вы занимаетесь. Скопируйте код здесь, откройте словарик на другом устройстве и вставьте код туда. Прогресс объединится, ничего не потеряется.</p><textarea id="x-t" aria-label="Код прогресса"></textarea><p class="row"><button class="pri" id="x-c">Показать и скопировать мой код</button><button id="x-l">Загрузить вставленный код</button><span id="x-m" role="status"></span></p></details></div></section>
 <section id="v-medals" hidden><div class="hero" data-a="1" data-b="2"><div class="w"><h1>Награды</h1><div id="m-top"></div></div></div><div class="w" id="m-body"></div></section>
@@ -171,7 +200,9 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
 </main>
 <div id="dock" hidden><div class="w row"><span id="d-n"></span><input type="text" id="d-name" placeholder="Название теста" aria-label="Название теста"><button class="sun" id="d-save">Создать тест</button><button id="d-go">Пройти сейчас</button><button id="d-x">Сбросить</button></div></div>
 <div id="toast" role="status" hidden></div>
-<script src="words.js?v=4"></script>
-<script src="words2.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="words.js?v=5"></script>
+<script src="words2.js?v=5"></script>
+<script src="words3.js?v=5"></script>
+<script src="rules.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body></html>

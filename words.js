@@ -39,11 +39,11 @@ f agree in principle|согласиться в принципе|They agreed in p
 v expire|истекать (о сроке)|My passport expires in June.
 n pork|свинина|She doesn't eat pork.
 n beef|говядина|This soup is made with beef.
-a ill|больной|He was ill for two weeks.|~ill =healthy
-a healthy|здоровый|You look healthy and rested.|=ill
+a ill|больной|He was ill for two weeks.|~ill
+a healthy|здоровый|You look healthy and rested.|=sick
 n cold|простуда|I caught a cold last week.
 n stomach|желудок, живот|My stomach hurts.
-a sick|больной (или когда тошнит)|I feel sick after that boat trip.|~ill
+a sick|больной (или когда тошнит)|I feel sick after that boat trip.|=healthy ~ill
 n headache|головная боль|Loud music gives me a headache.
 f get well soon|поправляйся|Get well soon! We miss you.
 a roast|запечённый, жареный в духовке|We had roast chicken for lunch.
