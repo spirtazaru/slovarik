@@ -14,28 +14,58 @@ const W=new Map(),T=new Map();
 const toks=w=>w.toks||(w.toks=w.ru.toLowerCase().replace(/\(.*?\)/g,'').split(/[,;]/).map(s=>s.trim()).filter(Boolean));
 const same=(a,b)=>a.id==b.id||a.en.toLowerCase()==b.en.toLowerCase()||(a.g&&a.g==b.g)||toks(a).some(x=>toks(b).some(y=>x==y||(x.length>4&&y.includes(x))||(y.length>4&&x.includes(y))));
 // ---- данные ученика: у каждой записи метка t, при слиянии устройств побеждает новая
-const KEY='slovarik1',PARTS=['p','tests','words','log'];
-let S={p:{},tests:{},words:{},log:{}},cfg={pos:'',topic:'',dir:'mix',time:7,n:20,nb:true};
+const KEY='slovarik1',PARTS=['p','tests','words','log','ach'];
+let S={p:{},tests:{},words:{},log:{},ach:{}},cfg={pos:'',topic:'',dir:'mix',time:7,n:20,nb:true};
 const merge=o=>{let ch=false;for(const k of PARTS)for(const i in o?.[k]||{}){const r=o[k][i];if(r&&(!S[k][i]||r.t>S[k][i].t)){S[k][i]=r;ch=true}}return ch};
 const ahead=o=>PARTS.some(k=>Object.keys(S[k]).some(i=>!o?.[k]?.[i]||S[k][i].t>o[k][i].t));
 try{merge(JSON.parse(localStorage[KEY]||'{}'));Object.assign(cfg,JSON.parse(localStorage[KEY+'cfg']||'{}'))}catch{}
 let doc=null,ready=false,tm=0,busy=false;
-const say=s=>$('sync').textContent=s;
-const LOCAL='Прогресс хранится в этом браузере';
 async function push(){if(!doc||!ready)return;if(busy){tm=setTimeout(push,1500);return}busy=true;
- try{await doc.set({json:JSON.stringify(S),t:now()});say('Прогресс сохранён в аккаунте')}catch{say(LOCAL)}busy=false}
+ try{await doc.set({json:JSON.stringify(S),t:now()});}catch{}busy=false}
 function save(){const l=Object.keys(S.log).sort((a,b)=>S.log[b].t-S.log[a].t);l.slice(400).forEach(i=>delete S.log[i]);
  try{localStorage[KEY]=JSON.stringify(S)}catch{}clearTimeout(tm);tm=setTimeout(push,1500)}
 const saveCfg=()=>{try{localStorage[KEY+'cfg']=JSON.stringify(cfg)}catch{}};
-async function connect(){say(LOCAL);try{const[db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await u?.id?.();if(!db||!id)return;
+async function connect(){try{const[db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await u?.id?.();if(!db||!id)return;
  doc=db.doc('data/users/'+id+'/progress');
  doc.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;let r={};try{if(s.exists)r=JSON.parse(s.data().json)}catch{}
-  const ch=merge(r);if(!s.metadata?.fromCache){ready=true;say('Прогресс сохраняется в аккаунте');if(ahead(r))save()}
-  if(ch){try{localStorage[KEY]=JSON.stringify(S)}catch{}own();if(!Q)render()}},()=>say(LOCAL))}catch{say(LOCAL)}}
+  const ch=merge(r);if(!s.metadata?.fromCache){ready=true;if(ahead(r))save()}
+  if(ch){try{localStorage[KEY]=JSON.stringify(S)}catch{}own();if(!Q)render()}},()=>{})}catch{}}
 function own(){for(const[k,w]of W)if(w.own)W.delete(k);for(const i in S.words){const o=S.words[i];if(!o.d)W.set(i,{id:i,en:o.en,ru:o.ru,ex:o.ex||'',pos:o.pos,t:'own',own:1})}
- if([...W.values()].some(w=>w.own))T.set('own','Добавленные мной');else T.delete('own')}
+ if([...W.values()].some(w=>w.own))T.set('own','Добавленные мной');else T.delete('own');gput()}
+// ---- словарик из Google-документа: ссылка и слова лежат только в этом браузере
+const HOSTED=/^https?:$/.test(location.protocol)&&!window.claude;
+const GK=KEY+'doc',gnorm=s=>s.toLowerCase().replace(/\(.*?\)/g,'').replace(/^to\s+(be\s+)?(?=\w)/,'').replace(/[.…]+/g,' ').replace(/\s+/g,' ').trim();
+// эти строки уже есть в словаре, там они выправлены и с примерами
+const GOLD=new Set(`choose|catch|enjoy|agree|invite|i am sick and tired|carb|fats|protein|acquire knowledge|wisdom|put|whenever|disrupting|vice versa opposite|suggest|is less likely to be|according to|carried out|whites and yolks|this coming fall|mentally alert|miserable|overcast|be/feel under the weather|lungs|scale|oblique projection|proposal|commit|agree in principle|expire|pork|beef|ill|stomach|sick|headache|get well soon|roasted|rest of|obviously|bill|mortgage|lent|owed|borrower|worth smth|afford|filthy|hilarious|starving|delighted|terrified|boiling|enormous|owe his success|both and|neither or|either or|by the way|personality|appearance|mean`.split('|'));
+let G=null;try{G=JSON.parse(localStorage[GK]||'null')}catch{}
+const gsave=()=>{try{G?localStorage[GK]=JSON.stringify(G):localStorage.removeItem(GK)}catch{}};
+const gpos=(en,ru)=>/^to\s/i.test(en)?'v':/\s/.test(en.trim())?'f':/(ть|ться|ти|чь)(?=$|[,;\s(])/.test(ru)?'v':/^\S+(ый|ий|ой|ая|ое|ые|ие)(?=$|[,;\s(])/.test(ru)&&!/(ние|тие|вие|ие)$/.test(ru.split(/[,;\s(]/)[0])?'a':/^\S+о$/.test(ru)&&/ly$/.test(en)?'r':'n';
+function gput(){for(const[k,w]of W){if(w.gd)W.delete(k);else delete w.my}if(!G)return;
+ const by=new Map();for(const w of W.values())if(w.pos!='p'){const k=gnorm(w.en.replace(/ \((noun|verb|adj).*/,''));if(!by.has(k))by.set(k,w)}
+ for(const[en,ru]of G.rows){const k=gnorm(en);if(!k||GOLD.has(k))continue;const o=by.get(k);if(o){o.my=1;continue}
+  const w={id:'g:'+k,en:en.replace(/^to\s+/i,''),ru,ex:'',pos:gpos(en,ru),t:'doc',gd:1};W.set(w.id,w);by.set(k,w)}}
+const gref=s=>{const d=s.match(/(?:\/d\/|^)([\w-]{25,})/),t=s.match(/(?:tab=|:)(t\.\w+)/);return d?{id:d[1],tab:t?t[1]:''}:null};
+function gread(html){const D=new DOMParser().parseFromString(html.replace(/src="data:[^"]*"/g,'').replace(/<\/p>|<br[^>]*>/g,' $&'),'text/html'),tx=e=>(e?.textContent||'').replace(/\s+/g,' ').trim(),out=[];
+ for(const t of D.querySelectorAll('table')){const rows=[...t.rows].map(r=>[...r.cells].map(tx)),hd=rows[0]||[],cs=hd.map((c,i)=>/^(слово|word)/i.test(c)&&/^(перевод|translation)/i.test(hd[i+1]||'')?i:-1).filter(i=>i>=0);
+  if(cs.length)for(const r of rows.slice(1))for(const i of cs){const en=(r[i]||'').slice(0,80),ru=(r[i+1]||'').slice(0,160);if(/[a-z]/i.test(en)&&ru)out.push([en,ru])}}
+ return out}
+async function gload(ref){const get=async tab=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),45000);try{const q=await fetch(`https://docs.google.com/document/d/${ref.id}/export?format=html${tab?'&tab='+tab:''}`,{credentials:'omit',signal:c.signal});if(!q.ok)throw Error('http');return gread(await q.text())}finally{clearTimeout(k)}};
+ let rows=await get(ref.tab);if(!rows.length&&ref.tab){rows=await get('');ref={...ref,tab:''}}return{...ref,rows,t:now()}}
+let gbusy=false;
+async function gsync(ref,first){if(gbusy)return;gbusy=true;$('g-m').textContent='Читаю документ…';$('g-go').disabled=true;const was=new Set((G?.rows||[]).map(r=>gnorm(r[0])));
+ try{const g=await gload(ref);if(!g.rows.length)$('g-m').textContent='Не нашлось таблицы, где столбцы называются «Слово» и «Перевод».';
+  else{G=g;gsave();own();const nw=g.rows.filter(r=>{const k=gnorm(r[0]);return!was.has(k)&&!GOLD.has(k)}).length;$('g-u').value='';gshow();if(!Q)render();if(first)toast('Словарик подключён: '+words(g.rows.length));else if(nw)toast('Из документа добавлено: '+words(nw))}}
+ catch{$('g-m').textContent=first?'Документ не открылся. Проверьте ссылку и доступ: «Все, у кого есть ссылка».':'Не получилось обновить, слова остались прежними.'}
+ gbusy=false;$('g-go').disabled=false}
+function gshow(){$('docbox').hidden=!HOSTED;$('g-off').hidden=!G;$('g-u').hidden=!!G;$('g-go').textContent=G?'Обновить сейчас':'Подключить';
+ $('g-h').textContent=G?'Словарик из Google-документа подключён':'Подключить словарик из Google-документа';
+ if(G){$('g-p').textContent='Новые строки таблицы появляются в теме «Мой словарик».';$('g-m').textContent=`В таблице ${words(G.rows.length)}. Обновлено ${new Date(G.t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`}else $('g-p').textContent='Вставьте ссылку на документ. Сайт найдёт в нём таблицу «Слово — Перевод» и будет сам забирать новые слова при каждом открытии.'}
+$('g-go').onclick=()=>{if(G)return gsync({id:G.id,tab:G.tab});const x=gref($('g-u').value.trim());if(!x){$('g-m').textContent='Это не похоже на ссылку на Google-документ.';return}gsync(x,true)};
+$('g-off').onclick=()=>{const o=G;G=null;gsave();own();gshow();$('g-m').textContent='';render();toast('Документ отключён',()=>{G=o;gsave();own();gshow();render()})};
+const hunt=w=>'https://wooordhunt.ru/word/'+encodeURIComponent((w.en||w).replace(/\(.*?\)|\b(smth|sth|sb|somebody|something)\b/g,'').replace(/[^A-Za-zА-Яа-яЁё' -]/g,' ').trim().replace(/\s+/g,' ').toLowerCase()).replace(/%20/g,'+');
+const huntA=w=>`<a class="lnk" href="${esc(hunt(w))}" target="_blank" rel="noopener" aria-label="${esc(w.en)} на wooordhunt">Перевод</a>`;
 const P=i=>S.p[i]||{n:0,ok:0,s:0,e:0},learned=i=>P(i).s>=3,errs=()=>[...W.keys()].filter(i=>P(i).e);
-const pool=(pos,t)=>[...W.values()].filter(w=>(!pos||w.pos==pos)&&(!t||w.t==t));
+const pool=(pos,t)=>[...W.values()].filter(w=>(!pos||w.pos==pos)&&(!t||w.t==t||(t=='doc'&&w.my)));
 const plural=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c),words=n=>plural(n,'слово','слова','слов');
 // ---- озвучка
 const canSay='speechSynthesis'in window;
@@ -54,8 +84,27 @@ function info(){const day=Math.floor((now()-new Date().getTimezoneOffset()*6e4)/
  const C={};for(const l of Object.values(S.log)){const k=new Date(l.t).toDateString();C[k]=(C[k]||0)+l.n}
  const back=i=>{const x=new Date();x.setDate(x.getDate()-i);return x};let st=0,i=C[back(0).toDateString()]?0:1;while(C[back(i).toDateString()]){st++;i++}
  const wk=[6,5,4,3,2,1,0].map(i=>[back(i).toLocaleDateString('ru',{weekday:'short'}),C[back(i).toDateString()]||0]),mx=Math.max(1,...wk.map(x=>x[1])),L=[...W.keys()].filter(learned).length,pc=L/W.size*100,any=Object.keys(S.log).length;
- const tp=[...T].filter(([k])=>k!='basic').map(([k,n])=>{const l=pool('',k);return{k,n,c:l.length,d:l.filter(w=>learned(w.id)).length,e:l.filter(w=>P(w.id).e).length}}).filter(x=>x.c).sort((a,b)=>b.e-a.e).slice(0,8);
- $('under').innerHTML=`<div class="dash"><div class="pan rg">${ring(pc,pc&&pc<1?'<1%':Math.round(pc)+'%')}<div><h3 style="margin:0">Выучено ${words(L)}</h3><p class="mut">из ${W.size}. Слово выучено после трёх верных ответов подряд.</p></div></div><div class="pan"><h3>${any?'Ответы за неделю':'Здесь будет ваша неделя'}</h3><div class="wk">${wk.map(([d,v])=>`<div>${v||''}<i class="${v?'':'z'}" style="height:${v/mx*62}px"></i>${d}</div>`).join('')}</div></div><div class="pan wide"><h3>Дней подряд</h3><p class="big">${st}</p><p class="mut">${st?(C[back(0).toDateString()]?'Сегодня вы уже занимались.':'Пройдите тест сегодня, чтобы не прервать серию.'):'Серия начнётся с первого теста.'}</p></div></div><h2>Быстрый тест по теме</h2><div class="tiles">${tp.map(x=>`<button class="tile" data-tp="${x.k}">${ring(x.d/x.c*100,Math.round(x.d/x.c*100))}<span>${esc(x.n)}<small>${x.e?plural(x.e,'слово','слова','слов')+' в ошибках':words(x.c)}</small></span></button>`).join('')}</div>`}
+ const nm=nearest();const tp=[...T].filter(([k])=>k!='basic').map(([k,n])=>{const l=pool('',k);return{k,n,c:l.length,d:l.filter(w=>learned(w.id)).length,e:l.filter(w=>P(w.id).e).length}}).filter(x=>x.c).sort((a,b)=>b.e-a.e).slice(0,8);
+ $('under').innerHTML=`<div class="dash"><div class="pan rg">${ring(pc,pc&&pc<1?'<1%':Math.round(pc)+'%')}<div><h3 style="margin:0">Выучено ${words(L)}</h3><p class="mut">из ${W.size}. Слово выучено после трёх верных ответов подряд.</p></div></div><div class="pan"><h3>${any?'Ответы за неделю':'Здесь будет ваша неделя'}</h3><div class="wk">${wk.map(([d,v])=>`<div>${v||''}<i class="${v?'':'z'}" style="height:${v/mx*62}px"></i>${d}</div>`).join('')}</div></div><div class="pan"><h3>Дней подряд</h3><p class="big">${st}</p><p class="mut">${st?(C[back(0).toDateString()]?'Сегодня вы уже занимались.':'Пройдите тест сегодня, чтобы не прервать серию.'):'Серия начнётся с первого теста.'}</p></div>${nm?`<div class="pan"><h3>Ближайшая медаль</h3><div class="nm">${medal(nm.n,nm.tier)}<div><b>${nm.name}</b><p class="mut">${nm.f(nm.n)}</p><a class="lnk" style="padding:0" href="#medals">Все медали</a></div></div></div>`:''}</div><h2>Быстрый тест по теме</h2><div class="tiles">${tp.map(x=>`<button class="tile" data-tp="${x.k}">${ring(x.d/x.c*100,Math.round(x.d/x.c*100))}<span>${esc(x.n)}<small>${x.e?plural(x.e,'слово','слова','слов')+' в ошибках':words(x.c)}</small></span></button>`).join('')}</div>`}
+// ---- медали
+const MED=[['Тесты','test',[[1,'Первый шаг'],[5,'Разминка'],[10,'Десятка'],[20,'Вошло в привычку'],[50,'Марафон'],[100,'Сотня']],n=>plural(n,'пройденный тест','пройденных теста','пройденных тестов')],
+ ['Выученные слова','word',[[10,'Первые слова'],[50,'Копилка'],[100,'Словарный запас'],[300,'Эрудит'],[1000,'Ходячий словарь']],n=>plural(n,'выученное слово','выученных слова','выученных слов')],
+ ['Дни подряд','day',[[3,'Три дня'],[7,'Неделя'],[14,'Две недели'],[30,'Месяц']],n=>plural(n,'день','дня','дней')+' подряд'],
+ ['Работа над ошибками','fix',[[1,'Исправлено'],[25,'Упорство'],[100,'Ошибок не боюсь']],n=>plural(n,'исправленная ошибка','исправленные ошибки','исправленных ошибок')],
+ ['Тесты без ошибок','top',[[1,'Чисто'],[5,'Точность'],[20,'Снайпер']],n=>plural(n,'тест','теста','тестов')+' без ошибок'],
+ ['Ответы','ans',[[100,'Разогрев'],[1000,'Тысяча'],[5000,'Не остановить']],n=>plural(n,'ответ','ответа','ответов')]];
+const TIER=[['#c9763f','#f0b387'],['#8391a5','#d5dee9'],['#e0a100','#ffe07a'],['#d0142f','#ff9dab'],['#5a35d6','#c7b6ff'],['#0a7d55','#8fe3c0']];
+const medal=(n,t)=>{const[c,l]=TIER[t],s=String(n);return`<svg viewBox="0 0 100 116" aria-hidden="true"><path d="M28 4h18l10 34H40zM72 4H54L44 38h16z" fill="${c}"/><path d="M28 4h9l10 34h-7zM72 4h-9L53 38h7z" fill="${l}"/><circle cx="50" cy="74" r="38" fill="${c}"/><circle cx="50" cy="74" r="31" fill="${l}"/><circle cx="50" cy="74" r="26" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/><text x="50" y="75" text-anchor="middle" dominant-baseline="middle" style="font:700 ${[0,28,24,18,14][s.length]}px var(--hd)" fill="#1d1214">${s}</text></svg>`};
+const full=l=>l.f||l.n>=10;
+function score(){const L=Object.values(S.log),pp=Object.values(S.p),dn=[...new Set(L.map(l=>{const d=new Date(l.t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5}))].sort((a,b)=>a-b);let best=0,c=0;dn.forEach((d,i)=>{c=i&&d-dn[i-1]==1?c+1:1;best=Math.max(best,c)});
+ return{test:L.filter(full).length,word:[...W.keys()].filter(learned).length,day:best,fix:pp.filter(p=>p.w&&!p.e).length,top:L.filter(l=>l.n>=10&&l.ok==l.n).length,ans:pp.reduce((s,p)=>s+p.n,0)}}
+const ALLM=MED.flatMap(([g,k,l,f])=>l.map(([n,name],i)=>({id:k+n,k,n,name,f,tier:i})));
+// полученная медаль остаётся навсегда, даже если счётчик потом уменьшится
+function award(){const s=score(),nw=ALLM.filter(m=>s[m.k]>=m.n&&!S.ach[m.id]);nw.forEach(m=>S.ach[m.id]={t:now()});if(nw.length)save();return nw}
+const nearest=()=>{const s=score();return ALLM.filter(m=>!S.ach[m.id]).map(m=>({...m,v:Math.min(s[m.k],m.n)})).filter((m,i,l)=>l.findIndex(x=>x.k==m.k)==i).sort((a,b)=>b.v/b.n-a.v/a.n||a.n-b.n)[0]};
+function medals(){award();const s=score(),got=ALLM.filter(m=>S.ach[m.id]).length,x=nearest();
+ $('m-top').innerHTML=`<div class="next">${x?`${medal(x.n,x.tier)}<div><p class="big" style="margin:0">${got} из ${ALLM.length}</p><p style="margin:6px 0 0">Ближайшая: <b>${x.name}</b>, ${x.f(x.n)}. Сейчас ${x.v} из ${x.n}.</p><div class="bar"><i style="width:${x.v/x.n*100}%"></i></div></div>`:'<p class="big">Собраны все медали</p>'}</div>`;
+ $('m-body').innerHTML='<div class="mg">'+MED.map(([g,k])=>`<div><h2>${g}</h2><div class="mds">${ALLM.filter(m=>m.k==k).map(m=>{const a=S.ach[m.id];return`<div class="md${a?'':' off'}">${medal(m.n,m.tier)}<b>${m.name}</b>${m.f(m.n)}${a?`<br><span class="mut">Получена ${new Date(a.t).toLocaleDateString('ru',{day:'numeric',month:'long'})}</span>`:`<div class="bar"><i style="width:${Math.min(1,s[k]/m.n)*100}%"></i></div><span class="mut">${Math.min(s[k],m.n)} из ${m.n}</span>`}</div>`}).join('')}</div></div>`).join('')+'</div><p class="mut" style="margin-top:24px">Тест засчитывается, если пройти его до конца или ответить хотя бы на 10 вопросов.</p>'}
 $('under').onclick=e=>{const k=e.target.closest('[data-tp]')?.dataset.tp;if(k){start(pick(pool('',k),cfg.n),T.get(k),cfg.dir=='ant'?'mix':cfg.dir);scrollTo(0,0)}};
 function sides(){const h=Q.hist||[],ok=h.filter(Boolean).length;let s=0;for(let i=h.length-1;i>=0&&h[i];i--)s++;const p=Q.done/Q.all.length*100;
  $('q-l').innerHTML=`<div class="glass"><h3>Пройдено</h3>${ring(p,Math.round(p)+'%','#ffd23f','#ffffff2e')}<div class="sc"><div><b>${Q.done}</b>готово</div><div><b>${Q.all.length-Q.done}</b>осталось</div></div></div>`;
@@ -108,14 +157,14 @@ function reveal(){sides();const c=Q.cur,w=W.get(c.i),ok=c.did>=0&&c.o[c.did]==c.
   const tag=r?' <em>Верно</em>':k==c.did?' <em>Ваш ответ</em>':'';
   if(c.d=='p')b.innerHTML=`${esc(o)}${tag}<small>${esc(PREP[o]||'')}</small>`;else{const x=W.get(o);b.innerHTML=`<b>${esc(x.en)}</b> — ${esc(x.ru)}${tag}<small>${esc(x.ex)}</small>`}});
  $('q-n').textContent=`${Q.name?Q.name+': ':''}пройдено ${Q.done} из ${Q.all.length}`;
- $('q-f').innerHTML=`<p style="font-weight:800;font-size:19px;margin:18px 0 4px">${ok?'Правильно!':c.did<0?'Время вышло. Слово скоро появится снова.':'Ошибка. Слово скоро появится снова.'}</p>${c.d=='p'?`<p><b>${esc(w.en)}</b> — ${esc(w.ru)}<br>${esc(w.ex)}</p>`:c.d=='ant'?`<p><b>${esc(w.en)}</b> — ${esc(w.ru)}<br>${esc(w.ex)}</p>`:''}<div class="row"><button class="pri" id="q-next">Дальше</button>${sayBtn(w.ex||w.en)}</div>`;
+ $('q-f').innerHTML=`<p style="font-weight:800;font-size:19px;margin:18px 0 4px">${ok?'Правильно!':c.did<0?'Время вышло. Слово скоро появится снова.':'Ошибка. Слово скоро появится снова.'}</p>${c.d=='p'?`<p><b>${esc(w.en)}</b> — ${esc(w.ru)}<br>${esc(w.ex)}</p>`:c.d=='ant'?`<p><b>${esc(w.en)}</b> — ${esc(w.ru)}<br>${esc(w.ex)}</p>`:''}<div class="row"><button class="pri" id="q-next">Дальше</button>${sayBtn(w.ex||w.en)}${c.d=='p'?'':huntA(w)}</div>`;
  $('q-next').onclick=next;$('q-next').focus()}
 $('q').onclick=e=>{const b=e.target.closest('[data-k]');if(b)answer(+b.dataset.k)};
 document.addEventListener('keydown',e=>{if(!Q?.cur||$('v-train').hidden||e.ctrlKey||e.metaKey||e.altKey)return;if('123'.includes(e.key)&&e.key<=Q.cur.o.length)answer(e.key-1)});
 $('q-stop').onclick=()=>Q&&(Q.cur?finish():close());
 const close=()=>{clearInterval(timer);Q=null;$('quiz').hidden=true;$('setup').hidden=$('under').hidden=false;$('q-stop').hidden=false;setup()};
-function finish(){clearInterval(timer);const r=Q;r.cur=null;$('q-stop').hidden=true;$('q-n').textContent=r.name||'Итог';
- $('q').innerHTML=`<p class="mut">Верных ответов</p><p class="big">${r.ok} из ${r.n}</p>${r.bad.length?`<p><b>Ошибки в этом тесте</b></p>${r.bad.map(i=>{const w=W.get(i);return`<p style="margin:8px 0"><b>${esc(w.en)}</b> — ${esc(w.ru)}</p>`}).join('')}`:`<p>${r.n?'Без ошибок.':'Вы не ответили ни на один вопрос.'}</p>`}<div class="row" style="margin-top:20px">${r.bad.length?'<button class="pri" id="f-e">Повторить ошибки</button><button id="f-s">Сохранить ошибки как тест</button>':''}<button id="f-n">Новый тест</button></div>`;
+function finish(){clearInterval(timer);const r=Q,end=r.n&&r.done>=r.all.length;r.cur=null;if(end&&S.log[r.id]){S.log[r.id]={...S.log[r.id],f:1,t:now()};save()}const nw=award();$('q-stop').hidden=true;$('q-n').textContent=r.name||'Итог';
+ $('q').innerHTML=`<p class="mut">Верных ответов</p><p class="big">${r.ok} из ${r.n}</p>${nw.length?`<div class="got"><p>${nw.length>1?'Новые медали':'Новая медаль'}</p>${nw.map(m=>`<div>${medal(m.n,m.tier)}<b>${m.name}</b><br>${m.f(m.n)}</div>`).join('')}</div>`:''}${r.bad.length?`<p><b>Ошибки в этом тесте</b></p>${r.bad.map(i=>{const w=W.get(i);return`<p style="margin:8px 0"><b>${esc(w.en)}</b> — ${esc(w.ru)}</p>`}).join('')}`:`<p>${r.n?'Без ошибок.':'Вы не ответили ни на один вопрос.'}</p>`}<div class="row" style="margin-top:20px">${r.bad.length?'<button class="pri" id="f-e">Повторить ошибки</button><button id="f-s">Сохранить ошибки как тест</button>':''}<button id="f-n">Новый тест</button></div>`;
  if(r.bad.length){$('f-e').onclick=()=>{$('q-stop').hidden=false;start(r.bad,'Ошибки',r.dir)};$('f-s').onclick=e=>{addTest('Ошибки '+new Date().toLocaleDateString('ru'),r.bad);e.target.disabled=true;toast('Тест сохранён в разделе «Тесты»')}}
  $('f-n').onclick=close}
 $('go').onclick=()=>start(pick(base(),cfg.n),cfg.topic?T.get(cfg.topic):'');
@@ -126,43 +175,49 @@ const F={pos:'',topic:'',q:'',lim:60},sel=new Set();
 const found=()=>{const q=F.q.trim().toLowerCase();return pool(F.pos,F.topic).filter(w=>!q||w.en.toLowerCase().includes(q)||w.ru.toLowerCase().includes(q))};
 const posSeg=seg('w-pos',Object.entries(POS),()=>F.pos,v=>{F.pos=v;F.lim=60;list()});
 $('w-q').oninput=e=>{F.q=e.target.value;F.lim=60;list()};$('w-topic').onchange=e=>{F.topic=e.target.value;F.lim=60;list()};$('more').onclick=()=>{F.lim+=60;list()};
-function list(){const l=found();$('w-n').textContent=l.length?'Найдено: '+words(l.length):'Ничего не нашлось. Попробуйте другое слово или тему.';$('w-all').hidden=!l.length;$('more').hidden=l.length<=F.lim;
+function list(){const l=found();$('w-n').textContent=l.length?'Найдено: '+words(l.length):'Ничего не нашлось. Попробуйте другое слово или тему.';$('w-all').hidden=!l.length;$('more').hidden=l.length<=F.lim;$('list').hidden=!l.length;
  const seen=new Set(),pr=F.pos=='a'?l.filter(w=>{if(!w.ant||seen.has(w.id)||W.get(w.ant)?.pos!='a'||seen.has(w.ant))return false;seen.add(w.id);seen.add(w.ant);return true}):[];
  const h=x=>`<div><b>${esc(x.en)}</b>${esc(x.ru)}</div>`;const op=$('pairs').querySelector('details')?.open??true;
  $('pairs').innerHTML=pr.length?`<details ${op?'open':''}><summary>Пары антонимов: ${pr.length}</summary>${pr.map(w=>`<div class="pr">${h(w)}${h(W.get(w.ant))}</div>`).join('')}<p><button class="pri" id="pr-go">Тест на антонимы</button></p></details>`:'';
  if(pr.length)$('pr-go').onclick=()=>start(pick(pr.flatMap(w=>[w,W.get(w.ant)].filter(x=>x.ant)),cfg.n),'Антонимы','ant');
- $('list').innerHTML=l.slice(0,F.lim).map(w=>`<div class="wd"><input type="checkbox" data-id="${esc(w.id)}" ${sel.has(w.id)?'checked':''} aria-label="Выбрать ${esc(w.en)}"><p><b>${esc(w.en)}</b></p><div class="ru"><p>${esc(w.ru)}</p><p class="mut">${esc(w.ex)}${w.ant?` Антоним: ${esc(w.ant)}.`:''}${P(w.id).e?' В ошибках.':learned(w.id)?' Выучено.':''}</p></div><div>${w.own?`<button data-del="${esc(w.id)}">Удалить</button>`:sayBtn(w.en)}</div></div>`).join('');dock()}
+ $('list').innerHTML=l.slice(0,F.lim).map(w=>`<div class="wd"><input type="checkbox" data-id="${esc(w.id)}" ${sel.has(w.id)?'checked':''} aria-label="Выбрать ${esc(w.en)}"><p><b>${esc(w.en)}</b></p><div class="ru"><p>${esc(w.ru)}</p><p class="mut">${esc(w.ex||(w.gd?'Из Google-документа.':''))}${w.ant?` Антоним: ${esc(w.ant)}.`:''}${P(w.id).e?' В ошибках.':learned(w.id)?' Выучено.':''}</p></div><div class="act">${w.own?`<button data-del="${esc(w.id)}">Удалить</button>`:sayBtn(w.en)}${huntA(w)}</div></div>`).join('');dock()}
 $('list').onchange=e=>{const i=e.target.dataset.id;if(i){e.target.checked?sel.add(i):sel.delete(i);dock()}};
 $('list').onclick=e=>{const i=e.target.dataset.del;if(!i)return;const o=S.words[i];S.words[i]={...o,d:1,t:now()};sel.delete(i);save();own();render();toast('Слово удалено',()=>{S.words[i]={...o,t:now()};save();own();render()})};
 $('w-all').onclick=()=>{found().forEach(w=>sel.add(w.id));list()};
 function dock(){$('dock').hidden=!sel.size||$('v-words').hidden;$('d-n').textContent='Выбрано: '+sel.size}
 $('d-x').onclick=()=>{sel.clear();list()};$('d-go').onclick=()=>start(shuf([...sel]),'Свой набор');
 $('d-save').onclick=()=>{addTest($('d-name').value.trim()||'Мой тест от '+new Date().toLocaleDateString('ru'),sel);$('d-name').value='';sel.clear();list();toast('Тест создан, он в разделе «Тесты»')};
+$('a-en').oninput=()=>$('a-tr').href=$('a-en').value.trim()?hunt($('a-en').value):'https://wooordhunt.ru/';
 $('a-go').onclick=()=>{const en=$('a-en').value.trim(),ru=$('a-ru').value.trim();if(!en||!ru){$('a-msg').textContent='Нужны слово и перевод';return}
  if([...W.values()].some(w=>w.en.toLowerCase()==en.toLowerCase())){$('a-msg').textContent='Такое слово уже есть в словаре';return}
  S.words['u'+now()]={t:now(),en,ru,ex:$('a-ex').value.trim(),pos:$('a-pos').value};['a-en','a-ru','a-ex'].forEach(i=>$(i).value='');save();own();$('a-msg').textContent='Добавлено: '+en;topics('w-topic',F.topic);list()};
 // ---- тесты и статистика
-function tests(){const my=Object.entries(S.tests).filter(([,t])=>!t.d).sort((a,b)=>b[1].t-a[1].t),e=errs().length;
- $('t-body').innerHTML=`<div class="t"><div class="row"><div><b>Мои ошибки</b><p class="mut">${e?words(e)+'. Слово уходит отсюда после двух верных ответов подряд.':'Пусто. Сюда попадут слова, в которых вы ошибётесь.'}</p></div><button class="pri" data-err ${e?'':'disabled'}>Начать</button></div></div><h2>Созданные мной</h2>${my.length?my.map(([i,t])=>`<div class="t"><div class="row"><div><b>${esc(t.name)}</b><p class="mut">${words(t.ids.filter(x=>W.has(x)).length)}</p></div><div class="row"><button data-dt="${esc(i)}">Удалить</button><button class="pri" data-my="${esc(i)}">Начать</button></div></div></div>`).join(''):'<p>Своих тестов пока нет. Отметьте слова в словаре и дайте набору название.</p><p><a href="#words" style="color:var(--link);font-weight:600">Выбрать слова</a></p>'}<h2>По темам</h2><div class="tiles">${[...T].map(([k,n])=>{const l=pool('',k),d=l.filter(w=>learned(w.id)).length;return`<button class="tile" data-tp="${k}">${ring(d/l.length*100,Math.round(d/l.length*100))}<span>${esc(n)}<small>Выучено ${d} из ${l.length}</small></span></button>`}).join('')}</div>`}
-$('t-body').onclick=e=>{const b=e.target.closest('button'),d=b?.dataset;if(!d)return;if('err'in d)goErr();else if(d.my)start(shuf(S.tests[d.my].ids),S.tests[d.my].name);else if(d.tp)start(pick(pool('',d.tp),cfg.n),T.get(d.tp),cfg.dir=='ant'?'mix':cfg.dir);else if(d.dt){const o=S.tests[d.dt];S.tests[d.dt]={...o,d:1,t:now()};save();tests();toast('Тест удалён',()=>{S.tests[d.dt]={...o,t:now()};save();tests()})}};
+const GRP=[['Мои слова','#ffd23f',['own','doc','state']],['Предлоги','#ff8a4c',['ptime','pverb','padj','pplace']],['Люди и отношения','#ff7d92',['char','family','love','people','feel','body','health','clothes']],['Жизнь и быт','#0a9d6a',['food','house','shop','money','things','basic']],['Учёба и работа','#2447e0',['edu','work','jobs','eng','gram']],['Мир вокруг','#17a2c9',['trans','phone','device','sport','cinema','music','nature','society','crime']],['Слова по типам','#7a4be0',[]]];
+const fresh=()=>[...W.values()].filter(w=>!P(w.id).n&&w.t!='basic'),old=()=>[...W.values()].filter(w=>P(w.id).n&&!P(w.id).e&&now()-P(w.id).t>2*864e5);
+function tests(){const my=Object.entries(S.tests).filter(([,t])=>!t.d).sort((a,b)=>b[1].t-a[1].t),e=errs().length,o=old().length,qk=(at,ic,bg,fg,n,s,off)=>`<button class="qk" ${at} ${off?'disabled':''}><i style="background:${bg};color:${fg}">${ic}</i><span><b>${n}</b><small>${s}</small></span></button>`;
+ $('t-top').innerHTML=qk('data-err','×','#ffe3e7','#a3122a','Мои ошибки',e?words(e)+'. Нужно два верных ответа подряд':'Пока пусто',!e)+qk('data-q="new"','+','#dff5ea','#0a6b45','Новые слова',words(fresh().length)+' ещё не встречались')+qk('data-q="old"','↻','#ffd23f','#1d1214','Повторение',o?words(o)+' пора освежить':'Слова появятся здесь через два дня после теста',!o)+qk('data-q="ant"','±','#e6ebff','#1d3cc4','Антонимы','Подберите противоположное слово')+qk('data-q="prep"','at','#ffe0cc','#8f2f06','Предлоги','Какой предлог пропущен')+qk('data-q="any"','?','#ece4ff','#4f2bc4','Сюрприз','10 случайных слов со всего словаря');
+ const used=new Set(GRP.flatMap(g=>g[2])),tile=k=>{const l=pool('',k),d=l.filter(w=>learned(w.id)).length;return l.length?`<button class="tile" data-tp="${k}">${ring(d/l.length*100,Math.round(d/l.length*100))}<span>${esc(T.get(k))}<small>Выучено ${d} из ${l.length}</small></span></button>`:''};
+ $('t-body').innerHTML=`<h2>Созданные мной</h2><div class="pan">${my.length?my.map(([i,t])=>`<div class="t"><div class="row"><div><b>${esc(t.name)}</b><p class="mut">${words(t.ids.filter(x=>W.has(x)).length)}</p></div><div class="row"><button data-dt="${esc(i)}">Удалить</button><button class="pri" data-my="${esc(i)}">Начать</button></div></div></div>`).join(''):'<p style="margin:0">Своих тестов пока нет. Отметьте слова в словаре и дайте набору название.</p><a class="lnk" style="padding:0" href="#words">Выбрать слова</a>'}</div>`+GRP.map(([n,c,l])=>`<h2 class="gh"><i style="background:${c}"></i>${n}</h2><div class="tiles" style="--red:${c}">${(l.length?l:[...T.keys()].filter(k=>!used.has(k))).filter(k=>T.has(k)).map(tile).join('')}</div>`).join('')}
+$('t-top').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('err'in b.dataset)return goErr();const q=b.dataset.q,n=cfg.n||20,d=cfg.dir=='ant'?'mix':cfg.dir;
+ if(q=='new')start(pick(fresh(),n),'Новые слова',d);else if(q=='old')start(old().sort((a,b)=>P(a.id).t-P(b.id).t).slice(0,n).map(w=>w.id),'Повторение',d);else if(q=='ant')start(pick(pool('a','').filter(w=>w.ant),n),'Антонимы','ant');else if(q=='prep')start(pick(pool('p',''),n),'Предлоги','mix');else if(q=='any')start(shuf([...W.keys()]).slice(0,10),'Сюрприз','mix')};
+$('t-body').onclick=e=>{const b=e.target.closest('button'),d=b?.dataset;if(!d)return;if(d.my)start(shuf(S.tests[d.my].ids),S.tests[d.my].name);else if(d.tp)start(pick(pool('',d.tp),cfg.n),T.get(d.tp),cfg.dir=='ant'?'mix':cfg.dir);else if(d.dt){const o=S.tests[d.dt];S.tests[d.dt]={...o,d:1,t:now()};save();tests();toast('Тест удалён',()=>{S.tests[d.dt]={...o,t:now()};save();tests()})}};
 function stats(){const ps=[...W.keys()].map(i=>[W.get(i),P(i)]).filter(x=>x[1].n),n=ps.reduce((a,x)=>a+x[1].n,0),ok=ps.reduce((a,x)=>a+x[1].ok,0);
- $('share').hidden=!n;if(!n){$('st').innerHTML='<p>Здесь появятся точность, ошибки и график по дням. Пройдите первый тест, хватит и десяти слов.</p><p><a href="#train" style="color:var(--link);font-weight:600">К тренировке</a></p>';return}
+ $('share').hidden=!n;if(!n){$('st-n').innerHTML='';$('st').innerHTML='<p>Здесь появятся точность, ошибки и график по дням. Пройдите первый тест, хватит и десяти слов.</p><p><a href="#train" style="color:var(--link);font-weight:600">К тренировке</a></p>';return}
  const dk=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'numeric'}),D=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return[dk(d),0]});
  const lg=Object.values(S.log).sort((a,b)=>b.t-a.t);for(const l of lg)if(now()-l.t<14*864e5){const x=D.find(y=>y[0]==dk(l.t));if(x)x[1]+=l.n}const mx=Math.max(1,...D.map(x=>x[1]));
  const tp=[...T].map(([k,name])=>{const l=ps.filter(x=>x[0].t==k),a=l.reduce((s,x)=>s+x[1].n,0);return[name,a?Math.round(l.reduce((s,x)=>s+x[1].ok,0)/a*100):null,a]}).filter(x=>x[2]).sort((a,b)=>a[1]-b[1]);
  const bad=ps.filter(x=>x[1].w).sort((a,b)=>b[1].e-a[1].e||b[1].w-a[1].w).slice(0,40);
- $('st').innerHTML=`<div class="nums"><div><b>${Math.round(ok/n*100)}%</b>верных ответов</div><div><b>${n}</b>ответов всего</div><div><b>${ps.filter(x=>x[1].s>=3).length}</b>выучено из ${W.size}</div><div><b>${errs().length}</b>в ошибках</div></div>
- <h2>Ответы за 14 дней</h2><div class="days">${D.map(([d,v])=>`<div>${v||''}<i style="height:${v/mx*115}px"></i><span>${d}</span></div>`).join('')}</div>
- <div class="cols eq"><div><h2>Ошибки</h2>${bad.length?`<p><button class="pri" id="st-e" ${errs().length?'':'disabled'}>Тест из ошибок</button></p>`+bad.map(([w,p])=>`<div class="t"><b>${esc(w.en)}</b> — ${esc(w.ru)}<p class="mut">${plural(p.w,'ошибка','ошибки','ошибок')}, верно ${p.ok} из ${p.n}${p.e?'':'. Исправлено'}</p></div>`).join(''):'<p>Ошибок ещё не было.</p>'}</div><div>
- <h2>Точность по темам</h2><div class="acc tests">${tp.map(([a,b])=>`<div class="t"><div class="row"><b>${esc(a)}</b><span>${b}%</span></div><div class="bar"><i style="width:${b}%"></i></div></div>`).join('')}</div>
+ $('st-n').innerHTML=`<div class="nums"><div><b>${Math.round(ok/n*100)}%</b>верных ответов</div><div><b>${n}</b>ответов всего</div><div><b>${ps.filter(x=>x[1].s>=3).length}</b>выучено из ${W.size}</div><div><b>${errs().length}</b>в ошибках</div></div>`;
+ $('st').innerHTML=`<div class="pan"><h3>Ответы за 14 дней</h3><div class="days">${D.map(([d,v])=>`<div>${v||''}<i style="height:${v/mx*115}px"></i><span>${d}</span></div>`).join('')}</div></div>
+ <div class="cols eq" style="margin-top:28px"><div class="pan"><h2 style="margin-top:0">Ошибки</h2>${bad.length?`<p><button class="pri" id="st-e" ${errs().length?'':'disabled'}>Тест из ошибок</button></p>`+bad.map(([w,p])=>`<div class="t"><b>${esc(w.en)}</b> — ${esc(w.ru)}<p class="mut">${plural(p.w,'ошибка','ошибки','ошибок')}, верно ${p.ok} из ${p.n}${p.e?'':'. Исправлено'}</p></div>`).join(''):'<p>Ошибок ещё не было.</p>'}</div><div class="pan">
+ <h2 style="margin-top:0">Точность по темам</h2><div class="acc tests">${tp.map(([a,b])=>`<div class="t"><div class="row"><b>${esc(a)}</b><span>${b}%</span></div><div class="bar"><i style="width:${b}%"></i></div></div>`).join('')}</div>
  <h2>Последние тесты</h2>${lg.slice(0,10).map(l=>`<div class="t"><div class="row"><span>${esc(l.name||'Общий тест')}, ${new Date(l.t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</span><b>${l.ok} из ${l.n}</b></div></div>`).join('')}</div></div>`;
  if($('st-e'))$('st-e').onclick=goErr}
 // отчёт для репетитора: данные целиком лежат в ссылке после #r=
-const HOSTED=/^https?:$/.test(location.protocol)&&!window.claude;
 const dayKey=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'numeric'}),days14=t=>[...Array(14)].map((_,i)=>{const d=new Date(t);d.setDate(d.getDate()-13+i);return dayKey(d)});
 function collect(){const ps=[...W.values()].map(w=>[w,P(w.id)]).filter(x=>x[1].n),sum=(l,k)=>l.reduce((s,x)=>s+x[1][k],0),D=days14(now()),d=D.map(()=>0);
  for(const l of Object.values(S.log))if(now()-l.t<14*864e5){const i=D.indexOf(dayKey(l.t));if(i>=0)d[i]+=l.n}
- const w=ps.filter(x=>x[1].w).sort((a,b)=>b[1].e-a[1].e||b[1].w-a[1].w).slice(0,20).map(([w,p])=>[w.en,w.own?w.ru.slice(0,80):0,p.w,p.ok,p.n,p.e?1:0]);
+ const w=ps.filter(x=>x[1].w).sort((a,b)=>b[1].e-a[1].e||b[1].w-a[1].w).slice(0,20).map(([w,p])=>[w.en,w.own||w.gd?w.ru.slice(0,80):0,p.w,p.ok,p.n,p.e?1:0]);
  const tp=[...T.keys()].map(k=>{const l=ps.filter(x=>x[0].t==k),n=sum(l,'n');return[k,n?Math.round(sum(l,'ok')/n*100):0,n]}).filter(x=>x[2]).sort((a,b)=>a[1]-b[1]).slice(0,12);
  return{v:1,who:$('r-who').value.trim().slice(0,40),t:now(),n:sum(ps,'n'),ok:sum(ps,'ok'),l:ps.filter(x=>x[1].s>=3).length,e:errs().length,d,w,tp}}
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -176,25 +231,26 @@ $('r-link').hidden=!HOSTED;
 $('r-link').onclick=async()=>{const url=location.href.split('#')[0]+'#r='+enc(collect());if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Моя статистика по словам',url});return}catch(e){if(e.name=='AbortError')return}}give(url,'Ссылка на отчёт скопирована, отправьте её репетитору')};
 $('r-text').onclick=()=>give(asText(collect()),'Отчёт скопирован, вставьте его в сообщение');
 let R=null;
-function report(){if(!R){$('rp').innerHTML='<h1>Отчёт не открылся</h1><p>Ссылка неполная. Попросите прислать её ещё раз.</p><p><a href="#train" style="color:var(--link);font-weight:600">Открыть словарик</a></p>';return}
+function report(){if(!R){$('rp').innerHTML='<div class="hero" data-a="%" data-b="1"><div class="w"><h1>Отчёт не открылся</h1></div></div><div class="w pad"><p>Ссылка неполная. Попросите прислать её ещё раз.</p><p><a href="#train" style="color:var(--link);font-weight:600">Открыть словарик</a></p></div>';return}
  const D=days14(R.t),mx=Math.max(1,...R.d),known=R.w.map(w=>w[0]).filter(i=>W.has(i));
- $('rp').innerHTML=`<h1>${R.who?'Статистика: '+esc(R.who):'Статистика ученика'}</h1><p>Отчёт на ${dateOf(R.t)}</p><div class="nums"><div><b>${Math.round(R.ok/R.n*100)}%</b>верных ответов</div><div><b>${R.n}</b>ответов всего</div><div><b>${R.l}</b>слов выучено</div><div><b>${R.e}</b>сейчас в ошибках</div></div>
- <h2>Трудные слова</h2>${R.w.length?R.w.map(w=>`<div class="t"><div class="row"><span><b>${esc(w[0])}</b> — ${esc(ruOf(w))}</span><span>${w[2]} из ${w[4]}</span></div><div class="bar"><i style="width:${Math.min(100,w[2]/Math.max(1,w[4])*100)}%"></i></div></div>`).join('')+'<p class="mut">Число справа: сколько раз ошибка из всех ответов на это слово.</p>':'<p>Ошибок пока нет.</p>'}${known.length?'<p><button class="pri" id="rp-go">Пройти тест по этим словам</button></p>':''}
+ $('rp').innerHTML=`<div class="hero" data-a="%" data-b="1"><div class="w"><h1>${R.who?'Статистика: '+esc(R.who):'Статистика ученика'}</h1><p>Отчёт на ${dateOf(R.t)}</p><div class="nums"><div><b>${Math.round(R.ok/R.n*100)}%</b>верных ответов</div><div><b>${R.n}</b>ответов всего</div><div><b>${R.l}</b>слов выучено</div><div><b>${R.e}</b>сейчас в ошибках</div></div></div></div><div class="w pad"><div class="pan">
+ <h2 style="margin-top:0">Трудные слова</h2>${R.w.length?R.w.map(w=>`<div class="t"><div class="row"><span><b>${esc(w[0])}</b> — ${esc(ruOf(w))}</span><span>${w[2]} из ${w[4]}</span></div><div class="bar"><i style="width:${Math.min(100,w[2]/Math.max(1,w[4])*100)}%"></i></div></div>`).join('')+'<p class="mut">Число справа: сколько раз ошибка из всех ответов на это слово.</p>':'<p>Ошибок пока нет.</p>'}${known.length?'<p><button class="pri" id="rp-go">Пройти тест по этим словам</button></p>':''}
  <h2>Точность по темам</h2><div class="acc tests">${R.tp.map(t=>`<div class="t"><div class="row"><b>${esc(T.get(t[0])||'Другое')}</b><span>${t[1]}%</span></div><div class="bar"><i style="width:${t[1]}%"></i></div></div>`).join('')}</div>
- <h2>Ответы за 14 дней</h2><div class="days">${R.d.map((v,i)=>`<div>${v||''}<i style="height:${v/mx*115}px"></i><span>${D[i]}</span></div>`).join('')}</div>`;
+ <h2>Ответы за 14 дней</h2><div class="days">${R.d.map((v,i)=>`<div>${v||''}<i style="height:${v/mx*115}px"></i><span>${D[i]}</span></div>`).join('')}</div></div></div>`;
  if(known.length)$('rp-go').onclick=()=>start(known,'Трудные слова','mix')}
 $('x-c').onclick=async()=>{const t=$('x-t');t.value=JSON.stringify(S);t.select();try{await navigator.clipboard.writeText(t.value);$('x-m').textContent='Код скопирован'}catch{$('x-m').textContent='Код выделен, скопируйте его вручную'}};
-$('x-l').onclick=()=>{let o;try{o=JSON.parse($('x-t').value)}catch{}const good=o&&typeof o=='object'&&PARTS.every(k=>o[k]&&typeof o[k]=='object'&&Object.values(o[k]).every(r=>r&&typeof r.t=='number'))&&Object.values(o.tests).every(t=>Array.isArray(t.ids))&&Object.values(o.words).every(w=>w.en&&w.ru&&POS[w.pos]);
+$('x-l').onclick=()=>{let o;try{o=JSON.parse($('x-t').value)}catch{}const good=o&&typeof o=='object'&&PARTS.every(k=>(k=='ach'&&!o[k]||o[k]&&typeof o[k]=='object')&&Object.values(o[k]||{}).every(r=>r&&typeof r.t=='number'))&&Object.values(o.tests).every(t=>Array.isArray(t.ids))&&Object.values(o.words).every(w=>w.en&&w.ru&&POS[w.pos]);
  if(!good){$('x-m').textContent='Код не подошёл. Скопируйте его целиком и вставьте ещё раз';return}merge(o);save();own();render();$('x-t').value='';$('x-m').textContent='Прогресс загружен'};
 // ---- разделы
-const V=['train','words','tests','stats','report'];let view='train';
-function show(v){view=v;if(Q&&!Q.cur&&!Q.queue.length)close();V.forEach(x=>$('v-'+x).hidden=x!=v);document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
-function render(){if(view=='train'){if(!Q)setup()}else if(view=='words'){topics('w-topic',F.topic);MIXN();list()}else if(view=='tests')tests();else if(view=='report')report();else stats();dock()}
+const V=['train','words','tests','stats','medals','report'];let view='train';
+function show(v){view=v;document.body.dataset.v=v;if(Q&&!Q.cur&&!Q.queue.length)close();V.forEach(x=>$('v-'+x).hidden=x!=v);document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
+function render(){if(view=='train'){if(!Q)setup()}else if(view=='words'){topics('w-topic',F.topic);MIXN();gshow();list()}else if(view=='tests')tests();else if(view=='medals')medals();else if(view=='report')report();else stats();dock()}
 const openReport=()=>{if(!location.hash.startsWith('#r='))return false;R=dec(location.hash.slice(3));show('report');scrollTo(0,0);return true};
-addEventListener('hashchange',()=>{if(openReport())return;const v=location.hash.slice(1);if(V.includes(v)&&v!='report'&&v!=view){show(v);scrollTo(0,0)}});
+addEventListener('hashchange',()=>{if(openReport()||gopen())return;const v=location.hash.slice(1);if(V.includes(v)&&v!='report'&&v!=view){show(v);scrollTo(0,0)}});
 const IN=['a-en','a-ru','a-ex','a-pos','d-name'],hot=window.claude?.hot;
 hot?.snapshot?.(()=>({Q,F,sel:[...sel],f:IN.map(i=>$(i).value),add:$('addbox').open}));
-const boot=d=>{own();if(d?.F){Object.assign(F,d.F);$('w-q').value=F.q;posSeg();d.sel?.forEach(i=>sel.add(i));d.f?.forEach((x,k)=>$(IN[k]).value=x);$('addbox').open=d.add}
- const h=location.hash.slice(1);if(!openReport())show(V.includes(h)&&h!='report'?h:'train');if(d?.Q?.cur&&W.has(d.Q.cur.i)){Q=d.Q;draw()}connect()};
+const gopen=()=>{const m=location.hash.match(/^#doc=(.+)/);if(!m)return false;const x=gref(m[1]);history.replaceState(null,'','#words');show('words');if(x&&HOSTED){$('docbox').open=true;gsync(x,true)}return true};
+const boot=d=>{own();award();if(d?.F){Object.assign(F,d.F);$('w-q').value=F.q;posSeg();d.sel?.forEach(i=>sel.add(i));d.f?.forEach((x,k)=>$(IN[k]).value=x);$('addbox').open=d.add}
+ const h=location.hash.slice(1);if(!openReport()&&!gopen()){show(V.includes(h)&&h!='report'?h:'train');if(G&&HOSTED&&(G.tab||now()-G.t>216e5))gsync({id:G.id,tab:G.tab})}if(d?.Q?.cur&&W.has(d.Q.cur.i)){Q=d.Q;draw()}connect()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
