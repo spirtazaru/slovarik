@@ -132,8 +132,17 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
 .hero .nums,.hero .qks{margin-top:4px}#list{margin-top:10px}
 @media(min-width:1120px){.qks{grid-template-columns:repeat(3,minmax(0,1fr))}.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}.mg>div:nth-child(-n+2){grid-column:1/-1}.mds{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
 @media(max-width:699px){nav a{padding:10px 7px;font-size:14px}nav{margin-inline:-7px}.hero .flt{grid-template-columns:minmax(0,1fr)}}
+.pet{display:block;overflow:visible}
+.say{display:flex;align-items:center;gap:16px;margin:18px 0 0}.say .pet{width:92px;flex:none;transform-origin:50% 100%;animation:hop .55s cubic-bezier(.2,1.6,.4,1) both}
+.say b{display:block;font-size:18px;line-height:1.25;margin-bottom:7px}.say p{width:fit-content;position:relative;margin:0;background:#fff3c4;color:#1d1214;border-radius:18px;padding:12px 16px;font-weight:600;line-height:1.35}
+.say p::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right:10px solid #fff3c4}
+#hi .say{margin:0 0 -6px 22px;align-items:flex-end;position:relative;z-index:0}#hi .say .pet{width:118px;margin-bottom:-12px}#hi .say p{margin-bottom:34px}
+@keyframes hop{from{transform:translateY(40px) scale(.7);opacity:0}}
+.zoo{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.md .pet,.got .pet{width:120px}.shy .pet{filter:brightness(0) opacity(.22)}
+@media(min-width:1120px){.zoo{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:699px){.zoo{grid-template-columns:repeat(2,minmax(0,1fr))}#hi .say .pet{width:92px}}
+@media(prefers-reduced-motion:reduce){.say .pet{animation:none}}
 </style></head><body>
-<header><div class="w"><b><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="25" rx="5" fill="#ffd23f" transform="rotate(-10 15 16)"/><rect x="7" y="4" width="20" height="25" rx="5" fill="#d0142f"/><path d="M12 22l5-12 5 12M14 18h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Словарик</b><nav id="nav"><a href="#train">Тренировка</a><a href="#words">Словарь</a><a href="#tests">Тесты</a><a href="#stats">Статистика</a><a href="#medals">Медали</a></nav></div></header>
+<header><div class="w"><b><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="25" rx="5" fill="#ffd23f" transform="rotate(-10 15 16)"/><rect x="7" y="4" width="20" height="25" rx="5" fill="#d0142f"/><path d="M12 22l5-12 5 12M14 18h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Словарик</b><nav id="nav"><a href="#train">Тренировка</a><a href="#words">Словарь</a><a href="#tests">Тесты</a><a href="#stats">Статистика</a><a href="#medals">Награды</a></nav></div></header>
 <main>
 <section id="v-train">
  <div class="hero" id="setup" data-a="A" data-b="Я"><div class="w set"><div>
@@ -144,8 +153,8 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
   <span class="lb">Время на ответ</span><div class="seg" id="s-time"></div>
   <span class="lb">Сколько слов</span><div class="seg" id="s-n"></div>
   <label class="chk"><input type="checkbox" id="s-nb"> Без базовых слов (want, house, big)</label>
- </div><div class="stk fc-w"><div class="fc"><p class="mut" id="p-top"></p><p class="big" id="p-en"></p><p id="p-ru"></p><p class="mut" id="p-ex"></p>
-  <div class="row" style="margin-top:22px"><button class="sun" id="go">Начать тест</button><button id="goerr">Тест из ошибок</button></div><p class="mut" id="p-cnt" role="status"></p></div></div><aside id="side"></aside></div></div>
+ </div><div class="fc-w"><div id="hi"></div><div class="stk"><div class="fc"><p class="mut" id="p-top"></p><p class="big" id="p-en"></p><p id="p-ru"></p><p class="mut" id="p-ex"></p>
+  <div class="row" style="margin-top:22px"><button class="sun" id="go">Начать тест</button><button id="goerr">Тест из ошибок</button></div><p class="mut" id="p-cnt" role="status"></p></div></div></div><aside id="side"></aside></div></div>
  <div class="w" id="under"></div>
  <div class="hero" id="quiz" data-a="A" data-b="Я" hidden><div class="w quiz"><aside class="sd" id="q-l"></aside><div><div class="top"><span id="q-n"></span><button id="q-stop">Закончить</button></div><div class="stk"><div class="fc" id="q"></div></div></div><aside class="sd" id="q-r"></aside></div></div>
 </section>
@@ -157,12 +166,12 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
  <div id="pairs"></div><div class="row"><p class="mut" id="w-n"></p><button class="x" id="w-all">Выбрать все найденные</button></div><div id="list" class="pan"></div><p><button id="more">Показать ещё</button></p></div><aside id="w-side"></aside></div></div></section>
 <section id="v-tests" hidden><div class="hero" data-a="?" data-b="!"><div class="w"><h1>Тесты</h1><div id="t-top" class="qks"></div></div></div><div class="w"><div id="t-body"></div></div></section>
 <section id="v-stats" hidden><div class="hero" data-a="%" data-b="1"><div class="w"><h1>Статистика</h1><div id="st-n"></div></div></div><div class="w pad"><div id="share" class="shr"><h2>Поделиться статистикой</h2><p>Репетитор увидит точность, график за 14 дней, трудные слова и результаты по темам на этот момент.</p><div class="row"><input type="text" id="r-who" placeholder="Ваше имя, если хотите" aria-label="Ваше имя для отчёта"><button class="sun" id="r-link">Поделиться ссылкой</button><button id="r-text">Скопировать текстом</button></div><p id="r-m" role="status"></p><textarea id="r-out" aria-label="Отчёт для копирования" readonly hidden></textarea></div><div id="st"></div><details><summary>Перенести прогресс на другое устройство</summary><p>Прогресс хранится там, где вы занимаетесь. Скопируйте код здесь, откройте словарик на другом устройстве и вставьте код туда. Прогресс объединится, ничего не потеряется.</p><textarea id="x-t" aria-label="Код прогресса"></textarea><p class="row"><button class="pri" id="x-c">Показать и скопировать мой код</button><button id="x-l">Загрузить вставленный код</button><span id="x-m" role="status"></span></p></details></div></section>
-<section id="v-medals" hidden><div class="hero" data-a="1" data-b="2"><div class="w"><h1>Медали</h1><div id="m-top"></div></div></div><div class="w" id="m-body"></div></section>
+<section id="v-medals" hidden><div class="hero" data-a="1" data-b="2"><div class="w"><h1>Награды</h1><div id="m-top"></div></div></div><div class="w" id="m-body"></div></section>
 <section id="v-report" hidden><div id="rp"></div></section>
 </main>
 <div id="dock" hidden><div class="w row"><span id="d-n"></span><input type="text" id="d-name" placeholder="Название теста" aria-label="Название теста"><button class="sun" id="d-save">Создать тест</button><button id="d-go">Пройти сейчас</button><button id="d-x">Сбросить</button></div></div>
 <div id="toast" role="status" hidden></div>
-<script src="words.js?v=3"></script>
-<script src="words2.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="words.js?v=4"></script>
+<script src="words2.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body></html>
