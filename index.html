@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Мой словарик английского</title>
+<meta name="claude:search" content="Тренажёр английских слов уровня Intermediate с переводом на русский. Карточки на время с тремя вариантами ответа, повтор ошибок, антонимы прилагательных, предлоги, свои тесты и статистика. Красно-белый дизайн с крупной карточкой слова. Vocabulary trainer, flashcards, похоже на Quizlet и Anki.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#190b0d);--ink:light-dark(#1d1214,#fbeeee);--mut:light-dark(#6b585b,#c3a5a8);--line:light-dark(#e6d9da,#432529);--red:light-dark(#c4122f,#8f0f25);--soft:light-dark(#fdecee,#2b1417);--card:light-dark(#fff,#241114);--link:light-dark(#b00f29,#ff8d9b);--ok:light-dark(#0a6b45,#6fdcab);--okb:light-dark(#dff5ea,#10372a);--bad:light-dark(#a3122a,#ff9aa7);--badb:light-dark(#ffe3e7,#4a1720);--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.w{max-width:1100px;margin:auto;padding-inline:16px}
+header .w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:10px}
+header b{font-size:20px;font-weight:800}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{padding:10px 12px;color:var(--ink);text-decoration:none;border-radius:10px;font-weight:600}
+nav a[aria-current]{background:var(--red);color:#fff}
+#sync{margin-left:auto;font-size:13px;color:var(--mut)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;margin:0 0 20px}
+h2{font-size:24px;line-height:1.15;font-weight:800;margin:36px 0 12px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button{cursor:pointer;font-weight:600}select,input[type=text],input[type=search]{width:100%}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pri{background:var(--red);color:#fff;border-color:transparent}
+.sun{background:var(--sun);color:#1d1214;border-color:transparent;font-weight:800}
+.red{background:var(--red);color:#fff;padding-block:clamp(24px,4vw,48px)}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:center}
+.set label,.lb{display:block;font-weight:600;margin:14px 0 6px;font-size:15px}
+.red select{background:#fff;color:#1d1214;border:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:8px 13px}
+.red .seg button{background:#0003;color:#fff;border-color:#ffffff55}
+.red .seg button[aria-pressed=true]{background:#fff;color:#a00d25}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff;border-color:transparent}
+.set .chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--sun)}
+.shr{background:var(--soft);border-radius:18px;padding:18px 20px;margin-bottom:28px}.shr h2{margin:0 0 6px}.shr p{margin:0 0 12px}.shr input{flex:1 1 200px;width:auto}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;padding:10px;font:14px/1.4 monospace}
+.fc{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(20px,4vw,36px);box-shadow:10px 10px 0 #0003}
+.big{font-size:clamp(30px,6vw,50px);line-height:1.1;font-weight:800;margin:6px 0;overflow-wrap:break-word}
+.mut{color:var(--mut);font-size:15px;margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.quiz{max-width:720px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;font-weight:600}
+.top button{background:#0003;color:#fff;border:0}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--sun);transform-origin:left}
+.opt{display:grid;gap:10px;margin-top:20px}
+.opt button{text-align:left;padding:14px 16px;font-size:18px;line-height:1.35}
+.opt button:disabled{cursor:default;opacity:1;color:var(--ink)}
+.opt .ok{background:var(--okb);border-color:var(--ok)}.opt .bad{background:var(--badb);border-color:var(--bad)}
+.opt small{display:block;font-size:15px;font-weight:400;margin-top:4px}
+.opt em{font-style:normal;font-weight:800;font-size:14px}.ok em{color:var(--ok)}.bad em{color:var(--bad)}
+main>section{padding-bottom:110px}.pad{padding-top:32px}
+.flt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.wd{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.5fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.wd input{width:22px;height:22px;min-height:0;accent-color:var(--red);margin:0 auto}
+.wd b{font-size:18px}.wd p{margin:0}
+.wd button,.x{min-height:44px;padding:6px 10px;font-size:14px}
+.pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.pr div{padding:10px 14px}.pr div+div{background:var(--soft)}.pr b{display:block;font-size:18px}
+.tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px}
+.t{padding:14px 0;border-bottom:1px solid var(--line)}.t .row{justify-content:space-between;flex-wrap:nowrap}
+.t .bar,.acc .bar{height:8px;margin:8px 0 0}.t .bar i,.acc .bar i{background:var(--red)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.nums b{display:block;font-size:clamp(28px,5vw,46px);line-height:1.1;font-weight:800}
+.days{display:flex;align-items:flex-end;gap:6px;height:170px;margin-top:8px}
+.days div{flex:1;text-align:center;font-size:13px;color:var(--mut)}.days i{display:block;background:var(--red);border-radius:5px 5px 0 0;margin-top:2px}
+#dock{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);padding:10px 0;z-index:5}
+#dock input,#dock button:not(.sun){color:var(--ink)}#dock input{flex:1 1 160px;width:auto}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
+#toast button{min-height:36px;color:var(--ink)}
+details{border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin:14px 0}summary{cursor:pointer;font-weight:600;padding:10px 0}
+@media(max-width:640px){nav a{padding:10px 8px;font-size:15px}.set .fc{order:-1}.set{grid-template-columns:minmax(0,1fr)}.wd{grid-template-columns:36px minmax(0,1fr) auto}.wd .ru{grid-column:2/-1;grid-row:2}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.days div:nth-child(odd) span{visibility:hidden}#sync{margin:0}}
+</style></head><body>
+<header><div class="w"><b>Словарик</b><nav id="nav"><a href="#train">Тренировка</a><a href="#words">Словарь</a><a href="#tests">Тесты</a><a href="#stats">Статистика</a></nav><span id="sync"></span></div></header>
+<main>
+<section id="v-train">
+ <div class="red" id="setup"><div class="w set"><div>
+  <h1>Тренировка слов</h1>
+  <span class="lb">Что учим</span><div class="seg" id="s-pos"></div>
+  <label for="s-topic">Тема</label><select id="s-topic"></select>
+  <span class="lb">Направление</span><div class="seg" id="s-dir"></div>
+  <span class="lb">Время на ответ</span><div class="seg" id="s-time"></div>
+  <span class="lb">Сколько слов</span><div class="seg" id="s-n"></div>
+  <label class="chk"><input type="checkbox" id="s-nb"> Без базовых слов (want, house, big)</label>
+ </div><div class="fc"><p class="mut" id="p-top"></p><p class="big" id="p-en"></p><p id="p-ru"></p><p class="mut" id="p-ex"></p>
+  <div class="row" style="margin-top:22px"><button class="sun" id="go">Начать тест</button><button id="goerr">Тест из ошибок</button></div><p class="mut" id="p-cnt" role="status"></p></div></div></div>
+ <div class="red" id="quiz" hidden><div class="w quiz"><div class="top"><span id="q-n"></span><button id="q-stop">Закончить</button></div><div class="fc" id="q"></div></div></div>
+</section>
+<section id="v-words" hidden><div class="w pad"><h1>Словарь</h1><div class="seg" id="w-pos"></div>
+ <div class="flt"><input type="search" id="w-q" placeholder="Искать на английском или русском" aria-label="Поиск"><select id="w-topic" aria-label="Тема"></select></div>
+ <details id="addbox"><summary>Добавить своё слово</summary><div class="flt"><input type="text" id="a-en" placeholder="Английское слово" aria-label="Английское слово"><input type="text" id="a-ru" placeholder="Перевод" aria-label="Перевод"><input type="text" id="a-ex" placeholder="Пример предложения" aria-label="Пример предложения"><select id="a-pos" aria-label="Часть речи"><option value="n">Существительное</option><option value="v">Глагол</option><option value="a">Прилагательное</option><option value="r">Наречие или связка</option><option value="f">Выражение</option></select></div><p class="row"><button class="pri" id="a-go">Добавить слово</button><span id="a-msg" role="status"></span></p></details>
+ <div id="pairs"></div><div class="row"><p class="mut" id="w-n"></p><button class="x" id="w-all">Выбрать все найденные</button></div><div id="list"></div><p><button id="more">Показать ещё</button></p></div></section>
+<section id="v-tests" hidden><div class="w pad"><h1>Тесты</h1><div id="t-body"></div></div></section>
+<section id="v-stats" hidden><div class="w pad"><h1>Статистика</h1><div id="share" class="shr"><h2>Поделиться статистикой</h2><p>Репетитор увидит точность, график за 14 дней, трудные слова и результаты по темам на этот момент.</p><div class="row"><input type="text" id="r-who" placeholder="Ваше имя, если хотите" aria-label="Ваше имя для отчёта"><button class="sun" id="r-link">Поделиться ссылкой</button><button id="r-text">Скопировать текстом</button></div><p id="r-m" role="status"></p><textarea id="r-out" aria-label="Отчёт для копирования" readonly hidden></textarea></div><div id="st"></div><details><summary>Перенести прогресс на другое устройство</summary><p>Скопируйте код здесь, откройте словарик на другом устройстве и вставьте код туда. Прогресс объединится, ничего не потеряется.</p><textarea id="x-t" aria-label="Код прогресса"></textarea><p class="row"><button class="pri" id="x-c">Показать и скопировать мой код</button><button id="x-l">Загрузить вставленный код</button><span id="x-m" role="status"></span></p></details></div></section>
+<section id="v-report" hidden><div class="w pad"><div id="rp"></div></div></section>
+</main>
+<div id="dock" hidden><div class="w row"><span id="d-n"></span><input type="text" id="d-name" placeholder="Название теста" aria-label="Название теста"><button class="sun" id="d-save">Создать тест</button><button id="d-go">Пройти сейчас</button><button id="d-x">Сбросить</button></div></div>
+<div id="toast" role="status" hidden></div>
+<script src="words.js"></script>
+<script src="words2.js"></script>
+<script src="app.js"></script>
+</body></html>
