@@ -169,8 +169,11 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
 @media(max-width:699px){.tt{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tt>span{display:none}.tt>b{font-size:13px}.as{grid-column:1/-1;margin-top:8px}.as b{display:inline;margin-right:8px}.tt button{padding:8px 4px 10px;border-radius:14px}.tt button b{font-size:13px;overflow-wrap:break-word}.tt small{display:none}.tb td,.tb th{padding-right:8px;font-size:15px}.mks td:first-child{width:42%}}
 .mo{display:none}.a3 .wh{margin-bottom:14px}
 @media(max-width:699px){.irr .mo{display:block;color:var(--mut);font-size:13px;line-height:1.25}.irr td:nth-child(4):not([colspan]),.irr th:nth-child(4){display:none}.irr td{overflow-wrap:anywhere}}
+header .w{position:relative}#me{margin-left:auto;border-radius:99px;padding:8px 18px;background:var(--ink);color:#fff;border-color:transparent}#me.in{background:var(--card);color:var(--ink);border-color:var(--line)}
+#me-b{position:absolute;right:clamp(16px,3vw,40px);top:100%;z-index:20;width:min(320px,90vw);background:var(--card);border-radius:20px;padding:18px 20px;box-shadow:0 14px 40px #1d121433}#me-b>b{font:700 16px "Golos Text",sans-serif;display:block;overflow-wrap:anywhere}#me-b p{margin:8px 0 12px;font-size:15px}#me-b .mut{margin:12px 0 0;font-size:14px}
+@media(max-width:1100px){header nav{order:3;flex-basis:100%}}@media(max-width:699px){#me{padding:6px 14px;font-size:14px}}
 </style></head><body>
-<header><div class="w"><b><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="25" rx="5" fill="#ffd23f" transform="rotate(-10 15 16)"/><rect x="7" y="4" width="20" height="25" rx="5" fill="#d0142f"/><path d="M12 22l5-12 5 12M14 18h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Словарик</b><nav id="nav"><a href="#train">Тренировка</a><a href="#words">Словарь</a><a href="#drills">Правила</a><a href="#tests">Тесты</a><a href="#stats">Статистика</a><a href="#medals">Награды</a></nav></div></header>
+<header><div class="w"><b><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="25" rx="5" fill="#ffd23f" transform="rotate(-10 15 16)"/><rect x="7" y="4" width="20" height="25" rx="5" fill="#d0142f"/><path d="M12 22l5-12 5 12M14 18h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Словарик</b><nav id="nav"><a href="#train">Тренировка</a><a href="#words">Словарь</a><a href="#drills">Правила</a><a href="#tests">Тесты</a><a href="#stats">Статистика</a><a href="#medals">Награды</a></nav><button id="me" hidden aria-expanded="false"></button><div id="me-b" hidden><b id="me-t"></b><p id="me-s"></p><button id="me-o">Выйти</button><p class="mut">После выхода прогресс исчезнет с этого устройства, но останется в аккаунте.</p></div></div></header>
 <main>
 <section id="v-train">
  <div class="hero" id="setup" data-a="A" data-b="Я"><div class="w set"><div>
@@ -200,9 +203,10 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
 </main>
 <div id="dock" hidden><div class="w row"><span id="d-n"></span><input type="text" id="d-name" placeholder="Название теста" aria-label="Название теста"><button class="sun" id="d-save">Создать тест</button><button id="d-go">Пройти сейчас</button><button id="d-x">Сбросить</button></div></div>
 <div id="toast" role="status" hidden></div>
-<script src="words.js?v=5"></script>
-<script src="words2.js?v=5"></script>
-<script src="words3.js?v=5"></script>
-<script src="rules.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="words.js?v=6"></script>
+<script src="words2.js?v=6"></script>
+<script src="words3.js?v=6"></script>
+<script src="rules.js?v=6"></script>
+<script src="cloud.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body></html>

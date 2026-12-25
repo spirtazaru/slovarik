@@ -17,8 +17,8 @@ const gapped=w=>w.pos=='p'||w.pos=='s';
 const toks=w=>w.toks||(w.toks=w.ru.toLowerCase().replace(/\(.*?\)/g,'').split(/[,;]/).map(s=>s.trim()).filter(Boolean));
 const same=(a,b)=>a.id==b.id||a.en.toLowerCase()==b.en.toLowerCase()||(a.g&&a.g==b.g)||toks(a).some(x=>toks(b).some(y=>x==y||(x.length>4&&y.includes(x))||(y.length>4&&x.includes(y))));
 // ---- данные ученика: у каждой записи метка t, при слиянии устройств побеждает новая
-const KEY='slovarik1',PARTS=['p','tests','words','log','ach'];
-let S={p:{},tests:{},words:{},log:{},ach:{}},cfg={pos:'',topic:'',dir:'mix',time:7,n:20,nb:true};
+const KEY='slovarik1',PARTS=['p','tests','words','log','ach','set'],blank=()=>({p:{},tests:{},words:{},log:{},ach:{},set:{}});
+let S=blank(),cfg={pos:'',topic:'',dir:'mix',time:7,n:20,nb:true};
 const merge=o=>{let ch=false;for(const k of PARTS)for(const i in o?.[k]||{}){const r=o[k][i];if(r&&(!S[k][i]||r.t>S[k][i].t)){S[k][i]=r;ch=true}}return ch};
 const ahead=o=>PARTS.some(k=>Object.keys(S[k]).some(i=>!o?.[k]?.[i]||S[k][i].t>o[k][i].t));
 try{merge(JSON.parse(localStorage[KEY]||'{}'));Object.assign(cfg,JSON.parse(localStorage[KEY+'cfg']||'{}'))}catch{}
@@ -28,11 +28,32 @@ async function push(){if(!doc||!ready)return;if(busy){tm=setTimeout(push,1500);r
 function save(){const l=Object.keys(S.log).sort((a,b)=>S.log[b].t-S.log[a].t);l.slice(400).forEach(i=>delete S.log[i]);
  try{localStorage[KEY]=JSON.stringify(S)}catch{}clearTimeout(tm);tm=setTimeout(push,1500)}
 const saveCfg=()=>{try{localStorage[KEY+'cfg']=JSON.stringify(cfg)}catch{}};
-async function connect(){try{const[db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await u?.id?.();if(!db||!id)return;
- doc=db.doc('data/users/'+id+'/progress');
- doc.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;let r={};try{if(s.exists)r=JSON.parse(s.data().json)}catch{}
+const keep=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
+let unsub=null;
+function attach(d,fail){doc=d;ready=false;unsub=d.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;let r={};try{if(s.exists)r=JSON.parse(s.data().json)}catch{}
   const ch=merge(r);if(!s.metadata?.fromCache){ready=true;if(ahead(r))save()}
-  if(ch){try{localStorage[KEY]=JSON.stringify(S)}catch{}own();if(!Q)render()}},()=>{})}catch{}}
+  if(ch){keep();own();docSet();if(!Q)render()}},fail||(()=>{}))}
+async function connect(){if(HOSTED&&window.CLOUD)return cloud();
+ try{const[db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await u?.id?.();if(db&&id)attach(db.doc('data/users/'+id+'/progress'))}catch{}}
+// ---- вход через Google: прогресс лежит в Firestore, у каждого человека своя запись
+const UK=KEY+'uid';let user=null;
+function meShow(){const b=$('me');b.hidden=false;b.textContent=user?(user.name||user.mail).trim().split(' ')[0].slice(0,14)||'Профиль':'Войти через Google';b.setAttribute('aria-expanded','false');$('me-b').hidden=true;$('me-t').textContent=user?user.mail:'';b.classList.toggle('in',!!user)}
+function wipe(){S=blank();G=null;gsave();keep();own()}
+function cloud(){const s=document.createElement('script');s.src='firebase.js?v=1';s.onload=()=>{try{Cloud.start(window.CLOUD,u=>{unsub?.();unsub=doc=null;ready=false;user=u;
+   if(u){// на этом устройстве остался прогресс другого человека: не смешиваем
+    let was;try{was=localStorage[UK];localStorage[UK]=u.id}catch{}if(was&&was!=u.id){wipe();if(!Q)render()}
+    if(G&&!S.set.doc){S.set.doc={id:G.id,tab:G.tab,t:now()};keep()}
+    $('me-s').textContent='Прогресс сохраняется в аккаунте. Войдите так же на других устройствах, и он появится там.';attach(Cloud.progress(u.id),()=>{$('me-s').textContent='Не получается связаться с аккаунтом. Прогресс пока сохраняется на этом устройстве.'})}
+   meShow()})}catch{}};document.head.append(s)}
+$('me').onclick=async()=>{if(user){const b=$('me-b');b.hidden=!b.hidden;$('me').setAttribute('aria-expanded',String(!b.hidden));return}
+ try{await Cloud.signIn();toast('Вы вошли, прогресс теперь общий для всех устройств')}catch(e){const c=e?.code||'';if(/popup-closed|cancelled-popup/.test(c))return;toast(/popup-blocked/.test(c)?'Браузер закрыл окно входа. Разрешите всплывающие окна для этого сайта.':/unauthorized-domain|operation-not-allowed|configuration-not-found/.test(c)?'Вход ещё не до конца настроен в Firebase.':'Войти не получилось. Проверьте интернет и попробуйте ещё раз.')}};
+$('me-o').onclick=async()=>{const b=$('me-o');b.disabled=true;clearTimeout(tm);
+ // стираем местную копию, только если аккаунт точно всё получил
+ const ok=ready&&await Promise.race([doc.set({json:JSON.stringify(S),t:now()}).then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),6000))]);
+ try{await Cloud.signOut();if(ok){if(Q)close();wipe();try{localStorage.removeItem(UK)}catch{}render();toast('Вы вышли. Прогресс остался в аккаунте.')}else toast('Вы вышли. Аккаунт был недоступен, поэтому прогресс остался и на этом устройстве.')}catch{toast('Выйти не получилось, попробуйте ещё раз.')}b.disabled=false};
+document.addEventListener('click',e=>{if(!e.target.closest('#me,#me-b')){$('me-b').hidden=true;$('me').setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('me-b').hidden){$('me-b').hidden=true;$('me').setAttribute('aria-expanded','false');$('me').focus()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(tm);push()}});
 function own(){for(const[k,w]of W)if(w.own)W.delete(k);for(const i in S.words){const o=S.words[i];if(!o.d)W.set(i,{id:i,en:o.en,ru:o.ru,ex:o.ex||'',pos:o.pos,t:'own',own:1})}
  if([...W.values()].some(w=>w.own))T.set('own','Добавленные мной');else T.delete('own');gput()}
 // ---- словарик из Google-документа: ссылка и слова лежат только в этом браузере
@@ -57,14 +78,15 @@ async function gload(ref){const get=async tab=>{const c=new AbortController(),k=
 let gbusy=false;
 async function gsync(ref,first){if(gbusy)return;gbusy=true;$('g-m').textContent='Читаю документ…';$('g-go').disabled=true;const was=new Set((G?.rows||[]).map(r=>gnorm(r[0])));
  try{const g=await gload(ref);if(!g.rows.length)$('g-m').textContent='Не нашлось таблицы, где столбцы называются «Слово» и «Перевод».';
-  else{G=g;gsave();own();const nw=g.rows.filter(r=>{const k=gnorm(r[0]);return!was.has(k)&&!GOLD.has(k)}).length;$('g-u').value='';gshow();if(!Q)render();if(first)toast('Словарик подключён: '+words(g.rows.length));else if(nw)toast('Из документа добавлено: '+words(nw))}}
+  else{G=g;gsave();if(S.set.doc?.id!=g.id||S.set.doc.off){S.set.doc={id:g.id,tab:g.tab,t:now()};save()}own();const nw=g.rows.filter(r=>{const k=gnorm(r[0]);return!was.has(k)&&!GOLD.has(k)}).length;$('g-u').value='';gshow();if(!Q)render();if(first)toast('Словарик подключён: '+words(g.rows.length));else if(nw)toast('Из документа добавлено: '+words(nw))}}
  catch{$('g-m').textContent=first?'Документ не открылся. Проверьте ссылку и доступ: «Все, у кого есть ссылка».':'Не получилось обновить, слова остались прежними.'}
  gbusy=false;$('g-go').disabled=false}
 function gshow(){$('docbox').hidden=!HOSTED;$('g-off').hidden=!G;$('g-u').hidden=!!G;$('g-go').textContent=G?'Обновить сейчас':'Подключить';
  $('g-h').textContent=G?'Словарик из Google-документа подключён':'Подключить словарик из Google-документа';
  if(G){$('g-p').textContent='Новые строки таблицы появляются в теме «Мой словарик».';$('g-m').textContent=`В таблице ${words(G.rows.length)}. Обновлено ${new Date(G.t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`}else $('g-p').textContent='Вставьте ссылку на документ. Сайт найдёт в нём таблицу «Слово — Перевод» и будет сам забирать новые слова при каждом открытии.'}
 $('g-go').onclick=()=>{if(G)return gsync({id:G.id,tab:G.tab});const x=gref($('g-u').value.trim());if(!x){$('g-m').textContent='Это не похоже на ссылку на Google-документ.';return}gsync(x,true)};
-$('g-off').onclick=()=>{const o=G;G=null;gsave();own();gshow();$('g-m').textContent='';render();toast('Документ отключён',()=>{G=o;gsave();own();gshow();render()})};
+$('g-off').onclick=()=>{const o=G;G=null;gsave();S.set.doc={id:o.id,tab:o.tab,off:1,t:now()};save();own();gshow();$('g-m').textContent='';render();toast('Документ отключён',()=>{G=o;gsave();S.set.doc={id:o.id,tab:o.tab,t:now()};save();own();gshow();render()})};
+function docSet(){const d=S.set.doc;if(!HOSTED||!d)return;if(d.off){if(G){G=null;gsave();own();gshow()}}else if(d.id!=G?.id)gsync({id:d.id,tab:d.tab})}
 const hunt=w=>'https://wooordhunt.ru/word/'+encodeURIComponent((w.en||w).replace(/\(.*?\)|\b(smth|sth|sb|somebody|something)\b/g,'').replace(/[^A-Za-zА-Яа-яЁё' -]/g,' ').trim().replace(/\s+/g,' ').toLowerCase()).replace(/%20/g,'+');
 const huntA=w=>`<a class="lnk" href="${esc(hunt(w))}" target="_blank" rel="noopener" aria-label="${esc(w.en)} на wooordhunt">Перевод</a>`;
 const P=i=>S.p[i]||{n:0,ok:0,s:0,e:0},learned=i=>P(i).s>=3,errs=()=>[...W.keys()].filter(i=>P(i).e);
@@ -299,7 +321,7 @@ function report(){if(!R){$('rp').innerHTML='<div class="hero" data-a="%" data-b=
  <h2>Ответы за 14 дней</h2><div class="days">${R.d.map((v,i)=>`<div>${v||''}<i style="height:${v/mx*115}px"></i><span>${D[i]}</span></div>`).join('')}</div></div></div>`;
  if(known.length)$('rp-go').onclick=()=>start(known,'Трудные слова','mix')}
 $('x-c').onclick=async()=>{const t=$('x-t');t.value=JSON.stringify(S);t.select();try{await navigator.clipboard.writeText(t.value);$('x-m').textContent='Код скопирован'}catch{$('x-m').textContent='Код выделен, скопируйте его вручную'}};
-$('x-l').onclick=()=>{let o;try{o=JSON.parse($('x-t').value)}catch{}const good=o&&typeof o=='object'&&PARTS.every(k=>(k=='ach'&&!o[k]||o[k]&&typeof o[k]=='object')&&Object.values(o[k]||{}).every(r=>r&&typeof r.t=='number'))&&Object.values(o.tests).every(t=>Array.isArray(t.ids))&&Object.values(o.words).every(w=>w.en&&w.ru&&POS[w.pos]);
+$('x-l').onclick=()=>{let o;try{o=JSON.parse($('x-t').value)}catch{}const good=o&&typeof o=='object'&&PARTS.every(k=>((k=='ach'||k=='set')&&!o[k]||o[k]&&typeof o[k]=='object')&&Object.values(o[k]||{}).every(r=>r&&typeof r.t=='number'))&&Object.values(o.tests).every(t=>Array.isArray(t.ids))&&Object.values(o.words).every(w=>w.en&&w.ru&&POS[w.pos]);
  if(!good){$('x-m').textContent='Код не подошёл. Скопируйте его целиком и вставьте ещё раз';return}merge(o);save();own();render();$('x-t').value='';$('x-m').textContent='Прогресс загружен'};
 // ---- разделы
 const V=['train','words','drills','tests','stats','medals','report'];let view='train';
